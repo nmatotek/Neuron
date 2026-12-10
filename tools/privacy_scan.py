@@ -21,7 +21,8 @@ import argparse, hashlib, json, pathlib, re, subprocess, sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DENY = ROOT / "tools" / "privacy_denylist.json"
 SKIP_DIRS = {".git", "node_modules", "test-results", "playwright-report", "__pycache__"}
-SKIP_FILES = {"package-lock.json", "privacy_denylist.json"}
+SKIP_FILES = {"package-lock.json", "privacy_denylist.json", "privacy_allow.txt"}
+ALLOW_FILE = ROOT / "tools" / "privacy_allow.txt"  # links that are meant to be public, one per line
 TEXT_EXT = {".html", ".js", ".mjs", ".css", ".json", ".md", ".py", ".txt", ".yml", ".yaml", ".toml", ".cfg", ""}
 OK_EMAILS = re.compile(r"(noreply@anthropic\.com|@example\.(com|org|net)$|@users\.noreply\.github\.com$)", re.I)
 
@@ -112,7 +113,10 @@ def main():
         print(h(salt, a.add))
         return
     files = files_to_scan(a.paths)
-    found = scan(files, a.allow)
+    allow = list(a.allow)
+    if ALLOW_FILE.exists():
+        allow += [l.strip() for l in ALLOW_FILE.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")]
+    found = scan(files, allow)
     if found:
         print(f"PRIVACY SCAN FAILED: {len(found)} match(es) in {len({f for f, _, _ in found})} file(s)")
         for f, n, why in found[:200]:
