@@ -115,6 +115,15 @@ def check_script(page, edition):
         sys.exit(f"script for {edition} doesn't parse:\n{r.stderr[-2000:]}")
 
 
+def trim_unused(js, caps):
+    """Swap the core's calls for capabilities this edition doesn't declare with null, so the
+    published page asks only for what its tabs need (an undeclared call reads as a missing requirement)."""
+    for name in ("mcp", "sample"):
+        if name not in caps:
+            js, n = re.subn(r"""claude\.use\(\s*['"]%s['"]\s*\)""" % name, "Promise.resolve(null)", js)
+    return js
+
+
 def build(edition, template=True, beta=False, urls=None):
     ed = json.loads(read(f"editions/{edition}.json"))
     assert ed["edition"] == edition
@@ -141,7 +150,7 @@ def build(edition, template=True, beta=False, urls=None):
         "/*@SOMA_HIVE_CSS@*/": read("soma/hive.css"),
         "/*@DENDRITE_CSS@*/": "\n".join(css),
         "/*@CONFIG@*/": "const CFG=" + no_script_close(json.dumps(cfg, ensure_ascii=False, separators=(",", ":"))) + ";",
-        "/*@SOMA_JS@*/": no_script_close(read("soma/soma.js")),
+        "/*@SOMA_JS@*/": no_script_close(trim_unused(read("soma/soma.js"), caps)),
         "/*@SOMA_HIVE@*/": no_script_close(read("soma/hive.js")),
         "/*@DENDRITE_JS@*/": no_script_close("\n".join(js)),
         "/*@SETUP_GUIDE@*/": no_script_close(guide),
@@ -154,6 +163,8 @@ def build(edition, template=True, beta=False, urls=None):
     shell = re.sub(r"<script[\s\S]*?</script>|<style>[\s\S]*?</style>", "", page)
     left = re.findall(r"@@[A-Z_]+@@|/\*@[A-Z_]+@\*/", shell)
     assert not left, f"unfilled placeholders: {left}"
+    used = set(re.findall(r"""claude\.use\(\s*['"]([a-z]+)['"]""", page))
+    assert used <= set(caps), f"{edition}: page uses {sorted(used - set(caps))} but doesn't declare it (the viewer shows 'missing requirements')"
     check_script(page, edition)
     out = ROOT / "dist"
     out.mkdir(exist_ok=True)
