@@ -4,6 +4,10 @@ All notable changes to Neuron. Versions follow [SemVer](https://semver.org/); `-
 
 ## [Unreleased]
 
+### Added
+- `advice/`: Claude's suggestions arrive as `[Advice]` pull requests. The first note is a DORA review with seven moves, ranked by payoff.
+- `AGENTS.md`: folded in the review's house rules (what Soma, Dendrites and Synapses are, small batches, escaping data, no network calls from the page, free-plan guides, tagging what goes live) alongside the test-first flow.
+
 ### Fixed
 - Inspiration batch 001: fixed the broken gallery link, swapped real-looking league records and a personal project name for invented samples, renamed the Pokémon tab to Cards, and filled in the missing "What it does there" lines.
 
