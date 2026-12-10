@@ -1,0 +1,15 @@
+{
+  "edition": "cards",
+  "title": "Neuron · Cards",
+  "brand": "Neuron",
+  "brandSub": "Cards",
+  "icon": "cards",
+  "kicker": "A card collection tracker that lives in Claude",
+  "headline": "Know what your collection is worth.",
+  "pitch": "Track cards, graded slabs and sealed product in one place, see value by set and your top 10, import a CSV from the app you already use, and get a grade estimate from photos before you pay to grade. Plus a research notebook for what to buy next. Private to you.",
+  "search": "Neuron Cards: a private trading card collection tracker in Claude with value by set, sealed vs. singles, CSV or Google Sheet import, a photo grade estimator and a research notebook.",
+  "dendrites": [
+    "cards",
+    "research"
+  ]
+}

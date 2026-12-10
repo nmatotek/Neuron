@@ -1,0 +1,14 @@
+{
+  "edition": "fantasy",
+  "title": "Neuron · Fantasy",
+  "brand": "Neuron",
+  "brandSub": "Fantasy",
+  "icon": "chart",
+  "kicker": "A fantasy football dashboard that lives in Claude",
+  "headline": "Every Sleeper league on one screen.",
+  "pitch": "See every Sleeper league you play in: your matchup, every game with both lineups, standings, projections and a Who to Play score for each starter. Claude pulls the data when you ask. Private to you.",
+  "search": "Neuron Fantasy: a private Sleeper fantasy football dashboard in Claude with matchups, lineups, standings, projections and Who to Play start scores.",
+  "dendrites": [
+    "fantasy"
+  ]
+}

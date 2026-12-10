@@ -1,0 +1,17 @@
+{
+  "id": "proj",
+  "name": "Projects",
+  "color": "#b08cff",
+  "description": "An idea vault: categories, statuses, quick add, swipe to finish, and said vs. done.",
+  "synapses": [],
+  "files": {
+    "js": [
+      "proj.js"
+    ],
+    "css": [
+      "proj.css"
+    ]
+  },
+  "capabilities": {},
+  "owner": "@nmatotek"
+}
