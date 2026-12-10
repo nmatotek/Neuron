@@ -1,0 +1,17 @@
+{
+  "id": "money",
+  "name": "Money",
+  "color": "#3fe0a5",
+  "description": "Debts, an avalanche or snowball payoff plan with a scrub-through forecast, and monthly cash flow. PIN-locked.",
+  "synapses": [],
+  "files": {
+    "js": [
+      "money.js"
+    ],
+    "css": [
+      "money.css"
+    ]
+  },
+  "capabilities": {},
+  "owner": "@nmatotek"
+}

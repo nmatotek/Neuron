@@ -209,7 +209,7 @@ function rErr(e){return e&&e.code==='nosample'?'Research runs on the published p
 async function rStart(subject,why,seed){S.rbusy='new';S.rmsg='Writing the brief…';renderPage('research');
  try{const out=await rSample(`You are the user's research assistant inside their dashboard. Start a new research topic.
 SUBJECT: ${subject}
-WHY USER CARES: ${why||'not given; infer lightly and say so'}
+WHY THEY CARE: ${why||'not given; infer lightly and say so'}
 ${seed?'WHAT HE ALREADY HAS ON IT: '+JSON.stringify(seed)+'\n':''}CONTEXT: ${JSON.stringify(rCtx())}
 Method: 1) restate the exact question and the scope (what's in, what's out). 2) Give a small batch of 4-6 core findings, foundations first. 3) Name the gaps: what's unknown, contested, or needs a live source. 4) Suggest 3 next questions, each a small, specific dig. 5) Say how it connects to his library or projects, only where the link is real. 6) Define up to 4 key terms.
 ${RRULES}

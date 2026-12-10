@@ -1,0 +1,20 @@
+{
+  "edition": "full",
+  "title": "Neuron",
+  "brand": "Neuron",
+  "brandSub": "",
+  "icon": "brain",
+  "kicker": "A personal dashboard that lives in Claude",
+  "headline": "Your whole life on one page.",
+  "pitch": "Neuron is a private dashboard you keep in your Claude app: your card collection, money, calendar, health, projects, research and fantasy football, each with its own tab. Turn on only what you want. Your data is saved to your Claude account and nobody else can see it.",
+  "search": "Neuron: a private personal dashboard in Claude with a 3D core and tabs for a card collection tracker with a grade estimator, a debt payoff planner, the week ahead, health trends, projects, research and Sleeper fantasy football.",
+  "dendrites": [
+    "cards",
+    "money",
+    "time",
+    "health",
+    "proj",
+    "research",
+    "fantasy"
+  ]
+}

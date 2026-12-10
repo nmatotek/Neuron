@@ -2,9 +2,20 @@
   "id": "fantasy",
   "name": "Fantasy",
   "color": "#ff8a3d",
-  "description": "Every Sleeper league you play in: your matchup head to head, every game with both lineups, bench, IR and standings.",
-  "synapses": ["sleeper"],
-  "files": { "js": "fantasy.js", "css": "fantasy.css", "guide": "GUIDE.md" },
-  "data": "fantasy/sleeper",
+  "description": "Every Sleeper league: matchups, both lineups, standings, projections and Who to Play.",
+  "synapses": [
+    "sleeper"
+  ],
+  "files": {
+    "js": [
+      "fx_core.js",
+      "fantasy.js"
+    ],
+    "css": [
+      "fantasy.css"
+    ],
+    "guide": "GUIDE.md"
+  },
+  "capabilities": {},
   "owner": "@nmatotek"
 }

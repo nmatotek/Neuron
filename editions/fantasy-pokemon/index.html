@@ -818,7 +818,7 @@ function fmtWhen(ts){return ts?new Date(ts).toLocaleString('en-US',{month:'short
 async function syncFB(){const st=$('fbStatus');if(st)st.textContent='Syncing with Sleeper…';
   try{const ur=await fetch('https://api.sleeper.app/v1/user/'+FB_USER).then(r=>r.json());if(!ur||!ur.user_id)throw new Error('Couldn’t find that Sleeper user');
     const yr=new Date().getFullYear();const leagues=await fetch(`https://api.sleeper.app/v1/user/${ur.user_id}/leagues/nfl/${yr}`).then(r=>r.json());
-    const lg=(leagues||[]).find(l=>/your league/i.test(l.name))||(leagues||[]).find(l=>l.settings&&l.settings.type===0);
+    const lg=(leagues||[]).find(l=>l.settings&&l.settings.type===0);
     if(!lg)throw new Error('No redraft league found on that account');
     const[rosters,users,nflState]=await Promise.all([
       fetch(`https://api.sleeper.app/v1/league/${lg.league_id}/rosters`).then(r=>r.json()),
@@ -839,7 +839,7 @@ async function syncFB(){const st=$('fbStatus');if(st)st.textContent='Syncing wit
     toast('Synced with Sleeper')}
   catch(e){if(st)st.textContent="Couldn’t sync — "+(e&&e.message||'try again');toast('Sync failed')}}
 function fbHTML(){const fb=S.fantasyFB;
-  if(!fb)return`<div class="g" style="margin-top:14px"><b>Not synced yet</b><p class="note" style="margin-top:6px">Pull your Your league roster and standings straight from Sleeper — no login needed.</p>
+  if(!fb)return`<div class="g" style="margin-top:14px"><b>Not synced yet</b><p class="note" style="margin-top:6px">Pull your league roster and standings straight from Sleeper — no login needed.</p>
     <button class="btn a" id="fbSync" style="width:100%;margin-top:10px">Sync with Sleeper</button><p class="note" id="fbStatus" style="margin-top:8px"></p></div>`;
   const rowP=p=>`<div class="row"><span><b style="font-weight:600">${esc(p.name)}</b><br><span class="mute" style="font-size:12px">${esc(p.pos)}${p.team?' · '+esc(p.team):''}</span></span>${p.status?`<span class="tone y">${esc(p.status)}</span>`:''}</div>`;
   return`<div class="hero"><div><div class="mute" style="font-size:12.5px">${esc(fb.leagueName||'Your league')}</div><div style="font:800 26px/1.15 Sora">${fb.record.w}-${fb.record.l}${fb.rank?` · #${fb.rank} of ${fb.total}`:''}</div></div><button class="tagp" id="fbSync">resync</button></div>

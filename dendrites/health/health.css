@@ -1,0 +1,4 @@
+/* Health Dendrite */
+.hlbig{display:flex;gap:18px;flex-wrap:wrap;margin-top:4px}
+.hlbig span{display:flex;flex-direction:column}.hlbig b{font-size:30px;font-weight:800;line-height:1.1}.hlbig small{color:var(--mute);font-size:12px}
+.stat svg.sp{margin-top:6px}
