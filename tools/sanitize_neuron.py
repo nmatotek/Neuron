@@ -61,6 +61,23 @@ def sanitize_index(s):
     s = s.replace("+ USAA ${money(M.usaaNow,0)}", "+ card ${money(M.usaaNow,0)}")
     s = s.replace("[['USAA 0%'", "[['CARD 0%'")
     s = s.replace('data-t="usaa" aria-pressed="false">USAA card<', 'data-t="usaa" aria-pressed="false">Card<')
+    # starter: no lock until the person makes one, then it works as before
+    s = s.replace("function veil(on){document.body.classList.toggle('veil',on);",
+        "const hasLock=()=>!!(LK.cfg&&(LK.cfg.pin||LK.cfg.cred));\nfunction veil(on){if(on&&!hasLock())on=false;document.body.classList.toggle('veil',on);")
+    s = s.replace("clearTimeout(LK.timer);if(!on)LK.timer=", "clearTimeout(LK.timer);if(!on&&hasLock())LK.timer=")
+    s = s.replace("if(d.id==='lock')LK.cfg=d.data()}", "if(d.id==='lock'){const was=hasLock();LK.cfg=d.data();if(!was&&hasLock())veil(true)}}")
+    s = s.replace("$('lockBtn').onclick=async()=>{if(!document.body.classList.contains('veil')){veil(true);toast('Money hidden');return}",
+        "$('lockBtn').onclick=async()=>{if(!hasLock()){pinSheet('Make a PIN to hide your money numbers. Tap the lock any time to hide them again.');return}if(!document.body.classList.contains('veil')){veil(true);toast('Money hidden');return}")
+    s = s.replace("🔒 Enter PIN to see your numbers", "🔒 Unlock to see your numbers")
+    # PIN or password: any 4-64 characters
+    s = s.replace("/^\\d{4,8}$/.test(v)", "/^.{4,64}$/.test(v)")
+    s = s.replace("'Use 4 to 8 digits.'", "'Use at least 4 characters.'")
+    s = s.replace('inputmode="numeric" autocomplete="off" maxlength="8" placeholder="4–8 digits"', 'autocomplete="off" maxlength="64" placeholder="PIN or password (4+ characters)"')
+    s = s.replace("Make a PIN to hide your money numbers.", "Make a PIN or password to hide your money numbers.")
+    s = s.replace("'OR ENTER PIN':'OR SET A PIN'", "'OR ENTER PIN / PASSWORD':'OR SET A PIN OR PASSWORD'")
+    s = s.replace("setup?'Set a PIN':'Enter your PIN'", "setup?'Set a PIN or password':'Enter your PIN or password'")
+    s = s.replace("'Wrong PIN.'", "'That doesn’t match.'")
+    s = s.replace("'PIN saved · unlocked'", "'Saved · unlocked'")
     s = s.replace("home:'NICK'", "home:'NEURON'")
     s = s.replace('id="word">NICK<', 'id="word">NEURON<')
     s = s.replace(", Nick</h1>", "</h1>")
