@@ -1,0 +1,7 @@
+/* Research Dendrite */
+.rsdig{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;border-color:color-mix(in srgb,var(--acc) 45%,var(--edge))}
+.rsdig b{font-size:16px}
+.rsli{width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.rsfind{display:flex;flex-direction:column;gap:8px}
+.rsf a.chip{text-decoration:none}
+.hood-in ol{padding-left:20px;margin:6px 0}

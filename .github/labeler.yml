@@ -1,0 +1,33 @@
+# Auto-labels each pull request by the part of Neuron it changes.
+soma:
+  - changed-files: [{ any-glob-to-any-file: ['soma/**'] }]
+cards:
+  - changed-files: [{ any-glob-to-any-file: ['dendrites/cards/**'] }]
+fantasy:
+  - changed-files: [{ any-glob-to-any-file: ['dendrites/fantasy/**', 'editions/fantasy*'] }]
+money:
+  - changed-files: [{ any-glob-to-any-file: ['dendrites/money/**'] }]
+time:
+  - changed-files: [{ any-glob-to-any-file: ['dendrites/time/**'] }]
+health:
+  - changed-files: [{ any-glob-to-any-file: ['dendrites/health/**'] }]
+projects:
+  - changed-files: [{ any-glob-to-any-file: ['dendrites/proj/**'] }]
+research:
+  - changed-files: [{ any-glob-to-any-file: ['dendrites/research/**'] }]
+'synapse: sleeper':
+  - changed-files: [{ any-glob-to-any-file: ['synapses/sleeper/**'] }]
+'edition: public':
+  - changed-files: [{ any-glob-to-any-file: ['neuron/**', 'editions/**', 'releases/**'] }]
+privacy:
+  - changed-files: [{ any-glob-to-any-file: ['tools/privacy_*', 'tools/sanitize_neuron.py'] }]
+'get-neuron page':
+  - changed-files: [{ any-glob-to-any-file: ['docs/**'] }]
+'tests & CI':
+  - changed-files: [{ any-glob-to-any-file: ['tests/**', '.github/**', 'tools/build*.py', 'package.json', 'playwright.config.mjs'] }]
+docs:
+  - changed-files: [{ any-glob-to-any-file: ['README.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'AGENTS.md', '**/GUIDE.md'] }]
+advice:
+  - changed-files: [{ any-glob-to-any-file: ['advice/**'] }]
+inspo:
+  - changed-files: [{ any-glob-to-any-file: ['inspiration/**'] }]

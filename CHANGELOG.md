@@ -1,0 +1,43 @@
+# Changelog
+
+All notable changes to Neuron. Versions follow [SemVer](https://semver.org/); `-beta` means not yet called stable.
+
+## [Unreleased]
+
+### Added
+- `advice/`: Claude's suggestions arrive as `[Advice]` pull requests. The first note is a DORA review with seven moves, ranked by payoff.
+- `AGENTS.md`: folded in the review's house rules (what Soma, Dendrites and Synapses are, small batches, escaping data, no network calls from the page, free-plan guides, tagging what goes live) alongside the test-first flow.
+
+## [1.0] - 2026-12-10 · Neuron starter (single-file build in `neuron/`)
+
+The first full Neuron, with every feature and none of the owner's data. Built with `python tools/sanitize_neuron.py`, which refuses to write if anything personal survives.
+
+**What's in it**
+- **Soma:** the glowing neural orb, the honeycomb ("hive") view with categories, themes, and the PIN lock for money values.
+- **Navigation fix:** long jumps fade straight to the page instead of flying through every page in between. Taps land on the right item, and "Open →" in the hive scrolls to and glows the exact item.
+- **Research:** a daily "Today's dig", briefs you swipe through with confidence meters and source chips, a knowledge map, side-by-side compare, fading of stale topics with one-tap refresh, link capture, and the DORA method under the hood.
+- **Fantasy (Sleeper):** projections, a projected win/loss bar, head-to-head with matchup colors, and **Who to Play**:
+  - the **Neuron formula** (Sleeper projection ± up to 20% from opportunity 44%, Vegas 28%, script 16%, matchup 12%)
+  - your lineup vs Neuron's, with "✓ Neuron agrees" when they match
+  - a top call plus backups, the biggest disagreements with Sleeper, and a tap-in breakdown for every player
+- **Money, Time, Health, Projects, Pokémon:** all pages, starting empty.
+
+**Get it**
+- `neuron/`: the two files to publish as an artifact.
+- `editions/fantasy-pokemon/` and `releases/neuron-fantasy-pokemon.skill`: **Neuron · Fantasy + Pokémon**, with just those two pages. Built with `python tools/build_edition.py`.
+- `releases/neuron-starter.skill`: attach it to Claude and say "set up Neuron". Claude publishes your own private copy.
+
+## [0.1.0-beta] - 2026-12-10 · Standalone modular build (`soma/` + `dendrites/`)
+
+### Added
+- Standalone Neuron with no personal data: every copy starts empty and keeps its data private to the person using it.
+- First-run setup: your name, which tabs to turn on, and where each tab's data comes from. Optional sample data in every tab, clearly marked and never saved.
+- Seven tabs on one Soma: Cards (collection tracker and photo grader), Money (debt payoff planner with PIN lock), Time (next 7 days, Google Calendar or manual), Health (pasted summaries or a daily log), Projects (idea vault and said-vs-done), Research (8-step method, sources and next questions), Fantasy (matchups, projections, who to play).
+- Three editions: Neuron (all tabs), Neuron · Cards (Cards + Research) and Neuron · Fantasy.
+- "Make it mine" on every shared edition: one tap asks the person's own Claude to make their private copy.
+- `tools/build.py` builds every edition (`--all`), personal copies (`--live`) and staging copies (`--beta`).
+- Checks: a privacy scan with a hashed denylist, smoke tests for first run, empty states, sample data, private storage, PIN and refresh, layout tests at phone and desktop width, and GitHub Actions CI.
+- AGENTS.md with the test-first process, and an updated CONTRIBUTING guide.
+
+### Changed
+- The honeycomb now opens the right item in any tab when you tap its bubble.

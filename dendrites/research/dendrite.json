@@ -1,0 +1,19 @@
+{
+  "id": "research",
+  "name": "Research",
+  "color": "#4fe3d0",
+  "description": "Research topics with a brief, sourced findings with confidence, a reading queue, next questions, freshness and Today's dig.",
+  "synapses": [],
+  "files": {
+    "js": [
+      "research.js"
+    ],
+    "css": [
+      "research.css"
+    ]
+  },
+  "capabilities": {
+    "sample": {}
+  },
+  "owner": "@nmatotek"
+}

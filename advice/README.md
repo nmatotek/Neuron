@@ -25,4 +25,4 @@ Every note says which capability it serves.
 ## Log
 | Date | Note | Capability | Status |
 |---|---|---|---|
-| 2026-12-09 | [First review](2026-12-09-dora-review.md) | All seven | Proposed |
+| 2026-12-09 | [First review](2026-12-09-dora-review.md) | All seven | Proposed. Move 1 (`AGENTS.md`) is in this PR; move 6 (checks on every PR) shipped with v0.1.0-beta |
