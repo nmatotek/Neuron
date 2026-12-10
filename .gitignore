@@ -1,0 +1,4 @@
+dist/
+__pycache__/
+sleeper.json
+sleeper_players_nfl.json
