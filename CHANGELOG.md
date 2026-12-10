@@ -8,6 +8,11 @@ All notable changes to Neuron. Versions follow [SemVer](https://semver.org/); `-
 - `advice/`: Claude's suggestions arrive as `[Advice]` pull requests. The first note is a DORA review with seven moves, ranked by payoff.
 - `AGENTS.md`: folded in the review's house rules (what Soma, Dendrites and Synapses are, small batches, escaping data, no network calls from the page, free-plan guides, tagging what goes live) alongside the test-first flow.
 
+## [0.1.1-beta] - 2026-12-10
+
+### Fixed
+- Neuron · Fantasy no longer shows "missing requirements": the build now leaves out the core's calls for connectors and Claude requests when an edition doesn't use them, and fails if a page asks for anything it doesn't declare.
+
 ## [1.0] - 2026-12-10 · Neuron starter (single-file build in `neuron/`)
 
 The first full Neuron, with every feature and none of the owner's data. Built with `python tools/sanitize_neuron.py`, which refuses to write if anything personal survives.
