@@ -20,3 +20,7 @@
 - No personal data, API keys or tokens in commits.
 - Don't change `soma/` in the same pull request as a Dendrite unless you have to; it affects every tab.
 - No brand logos, and no claims that a grade, a payoff plan or a finding is certain.
+
+## Labels
+
+Every pull request is labeled automatically by the part of Neuron it changes (`soma`, `fantasy`, `cards`, `money`, `time`, `health`, `projects`, `research`, `synapse: sleeper`, `edition: public`, `privacy`, `get-neuron page`, `tests & CI`, `docs`). On GitHub, filter by label to see every change to one section. Anything labeled `privacy` needs an extra careful review.
