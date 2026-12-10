@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Neuron · Fantasy</title>
+<meta name="claude:search" content="A personal fantasy football dashboard built around a spinning particle core. It shows every Sleeper league you play in: your matchup head to head, all of the week's games with both lineups, standings, bench and IR, plus an Apple Watch–style honeycomb of every player. Data is pulled in by Claude on request.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: night stadium, confident and quick to read
+   IDEA: a neuron's cell body (soma) with the Fantasy dendrite attached
+   PICTURE: a spinning particle core where every dot is one of your players
+   COLOUR and TYPE: near-black ground, fantasy orange lead, league colours as support; Sora + Inter
+   LAYOUT: core on top, league switcher, matchup first, then games, bench, standings */
+:root{color-scheme:dark;--bg:#05070c;--ink:#eef1f7;--mute:#8d96ac;--edge:#232a3e;--card:#0f131e;--fantasy:#ff8a3d;--acc:#ff8a3d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#1a1208 0,var(--bg) 60%) fixed;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:760px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+.g{background:var(--card);border:1px solid var(--edge);border-radius:18px}
+.mute{color:var(--mute)}.note{color:var(--mute);font-size:12.5px;margin:10px 2px}
+.kick{font:700 11px/1 Inter,system-ui;letter-spacing:.14em;color:var(--fantasy);margin:18px 2px 10px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:22px 2px 8px;font:700 11.5px Inter;letter-spacing:.1em;color:#c9cfe0}.sec .mute{letter-spacing:0;font-weight:500}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:12px}.hero .n{font:800 44px/1 Sora}
+.tagp{border:1px solid var(--edge);border-radius:999px;padding:6px 11px;font:600 12px Inter;color:#c9cfe0;background:rgba(255,255,255,.04)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #1c2232}.row:last-child{border:0}.r{white-space:nowrap}
+.btn{border:1px solid var(--edge);background:#161b29;color:var(--ink);border-radius:12px;padding:11px 14px;font:600 14px Inter;cursor:pointer;min-height:44px}.btn.a{background:var(--fantasy);border-color:var(--fantasy);color:#160a02}
+.tone{font:700 10px/1 Inter;letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:999px}.tone.y{background:rgba(255,213,122,.15);color:#ffd57a}.tone.g{background:rgba(63,224,165,.15);color:#3fe0a5}
+.itabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:4px 0 14px}.itabs::-webkit-scrollbar{display:none}
+.itab{flex:none;border:1px solid var(--edge);background:rgba(255,255,255,.03);color:var(--mute);border-radius:999px;padding:8px 14px;font:600 13px Inter;display:flex;gap:7px;align-items:center;cursor:pointer}.itab i{font-style:normal;font-size:11.5px}.itab.on{color:#fff}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.qa{display:flex;gap:10px;align-items:center;padding:12px;color:inherit;text-decoration:none;cursor:pointer;text-align:left;font:inherit}.qa .q{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,138,61,.14);color:var(--fantasy);font-weight:800}.qa small{display:block;color:var(--mute);font-size:11.5px}
+input.fi{width:100%;background:#141927;border:1px solid var(--edge);border-radius:12px;color:#fff;padding:12px 13px;font:500 16px Inter}input.fi:focus{outline:2px solid var(--fantasy);outline-offset:1px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 2px}.brand{font:800 18px Sora;letter-spacing:.02em}.brand span{color:var(--fantasy)}
+.soma{position:relative;height:clamp(220px,38vh,330px);margin:4px 0 6px;touch-action:none}.soma canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.soma .lbl{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font:600 12px Inter;color:var(--mute);white-space:nowrap}
+#hud{position:absolute;inset:0;pointer-events:none}#hud .hivebtn{pointer-events:auto}
+.sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s}.sheet.on{opacity:1;pointer-events:auto}
+.sheet .in{width:min(640px,100%);max-height:88vh;overflow:auto;background:#0b0f19;border:1px solid var(--edge);border-radius:22px 22px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));transform:translateY(40px);transition:transform .45s cubic-bezier(.16,1,.3,1)}.sheet.on .in{transform:none}
+.sheet .x{position:sticky;top:0;float:right;width:38px;height:38px;border-radius:50%;border:1px solid var(--edge);background:#151a28;color:#fff;font-size:15px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:#151a28;border:1px solid var(--edge);padding:10px 16px;border-radius:999px;font:600 13px Inter;transition:all .35s;z-index:70}.toast.on{opacity:1;transform:translate(-50%,0)}
+.setup{padding:16px}.setup h2{font:800 22px/1.2 Sora;margin:0 0 6px}.setup form{display:flex;gap:8px;margin-top:10px}.setup form .btn{flex:none}
+.steps{margin:8px 0 0;padding-left:18px;color:#c9cfe0;font-size:13.5px}.steps li{margin:4px 0}
+/*@SOMA_HIVE_CSS@*//*@DENDRITE_CSS@*/
+</style></head><body>
+<div class="wrap">
+ <div class="top"><div class="brand">NEURON <span>· FANTASY</span></div><span class="tagp" id="stat">Loading…</span></div>
+ <div class="soma"><canvas id="core" aria-label="Your players as a spinning core. Drag to spin, tap to open the honeycomb."></canvas><div id="hud"></div><div class="lbl" id="coreLbl">Drag to spin · tap for the honeycomb</div></div>
+ <div id="app"></div>
+</div>
+<div class="sheet" id="sheet"><div class="in"><button class="x" id="sheetX" aria-label="Close">✕</button><div id="sheetBody"></div></div></div>
+<div class="toast" id="toast"></div>
+<script>{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={fx:null,fxL:0,profile:null,db:null,dbState:'connecting',rtopics:[]};
+const RCH=[];const rOpen=()=>{};
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+function openSheet(html,bind){$('sheetBody').innerHTML=html;$('sheet').classList.add('on');if(bind)bind($('sheetBody'))}
+function closeSheet(){$('sheet').classList.remove('on')}
+$('sheetX').onclick=closeSheet;$('sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+function acts(list){return`<div class="sec"><span>ACTIONS</span></div><div class="grid2">${list.map(a=>`<button class="g qa" data-act="${a[0]}"><span class="q">${a[3]||'→'}</span><span>${esc(a[1])}<small>${esc(a[2])}</small></span></button>`).join('')}</div>`}
+const LCOL=['#ff8a3d','#4fe3d0','#b08cff','#ff6f91','#5aa9ff'];
+function areas(){const A={};(S.fx&&S.fx.leagues||[]).forEach((l,i)=>A['l'+i]={hex:LCOL[i%LCOL.length]});return A}
+function clusterItems(){const o={};(S.fx&&S.fx.leagues||[]).forEach((l,i)=>{o['l'+i]=[...l.starters.map((p,j)=>({w:10-j*.4,lit:true,label:p.n+' · '+(l.slots[j]||p.pos)})),...l.bench.map(p=>({w:2,lit:false,label:p.n+' · BN'})),...l.ir.map(p=>({w:1,lit:false,label:p.n+' · IR'}))]});return o}
+/*@SOMA_HIVE@*/
+/*@DENDRITE_JS@*/
+/* ---------- page ---------- */
+function renderPage(){render()}
+function refreshText(){const u=S.profile&&S.profile.sleeper||'';return`Refresh my Neuron · Fantasy dashboard from Sleeper. My Sleeper username is ${u}. Use the neuron-fantasy skill: pull this week's leagues, rosters, matchups and every team's starting lineup, then write it to the dashboard's fantasy/sleeper document.`}
+function setupHTML(){const u=S.profile&&S.profile.sleeper||'';return`<div class="g setup"><h2>${u?'Waiting for your first pull':'Connect your Sleeper leagues'}</h2>
+ <p class="mute" style="margin:0">${u?'Your username is saved. Now ask Claude to pull your leagues:':'Enter your Sleeper username. Claude uses it to find every league you’re in.'}</p>
+ <form id="uForm"><input class="fi" id="uName" placeholder="Sleeper username" value="${esc(u)}" autocomplete="off" autocapitalize="off"><button class="btn a">${u?'Update':'Save'}</button></form>
+ ${u?`<ol class="steps"><li>Tap <b>Copy refresh request</b> below.</li><li>Paste it into a Claude chat and send.</li><li>Come back here. Your leagues appear on their own.</li></ol><button class="btn a" id="copyReq" style="width:100%;margin-top:12px">Copy refresh request</button>`:''}</div>
+ ${S.dbState!=='ready'?'<p class="note">Saving works on the published page inside Claude.</p>':''}`}
+function render(){const app=$('app');const st=app.scrollTop;
+ const d=S.fx;$('stat').textContent=d&&d.leagues?`Week ${d.week} · ${d.leagues.length} league${d.leagues.length>1?'s':''}`:'Not synced';
+ if(!d||!d.leagues){app.innerHTML=setupHTML();bindSetup();buildCore();return}
+ app.innerHTML=pgFantasy()+`<div class="sec"><span>SETTINGS</span></div><div class="g" style="padding:4px 14px"><div class="row"><span>Sleeper username</span><span class="r mute">${esc(S.profile&&S.profile.sleeper||'—')}</span></div><div class="row"><span>Refresh</span><button class="btn" id="copyReq">Copy refresh request</button></div></div>`;
+ bindFantasy(app);const rq=app.querySelector('[data-act="fxRef"]');if(rq)rq.onclick=copyReq;const cr=$('copyReq');if(cr)cr.onclick=copyReq;buildCore()}
+async function copyReq(){try{await navigator.clipboard.writeText(refreshText());toast('Copied. Paste it into Claude.')}catch{openSheet(`<div class="kick">COPY THIS INTO CLAUDE</div><p style="user-select:all;background:#141927;padding:12px;border-radius:12px">${esc(refreshText())}</p>`)}}
+function bindSetup(){const f=$('uForm');if(f)f.onsubmit=e=>{e.preventDefault();const v=$('uName').value.trim();if(!v)return;S.profile={...(S.profile||{}),sleeper:v};save('settings/profile',S.profile);render();toast('Saved')};const c=$('copyReq');if(c)c.onclick=copyReq}
+async function save(path,data){if(!S.db)return;try{await S.db.doc(path).set(data)}catch{toast('Couldn’t save')}}
+/* ---------- soma: spinning particle core ---------- */
+const cv=$('core'),cx=cv.getContext('2d');let P=[],rot={x:-.35,y:0},vel={x:0,y:.004},drag=null,moved=0,raf=0;
+const POSC={QB:'#ff6f91',RB:'#3fe0a5',WR:'#5aa9ff',TE:'#ffb35c',K:'#b08cff',DEF:'#8d96ac'};
+function buildCore(){const d=S.fx,pts=[];const add=(c,r,lit)=>pts.push({c,r,lit});
+ if(d&&d.leagues)d.leagues.forEach((l,i)=>{l.starters.forEach(p=>add(POSC[p.pos]||'#fff',3.2,1));l.bench.forEach(p=>add(LCOL[i%LCOL.length],2,0));});
+ const N=Math.max(160,pts.length*6),step=pts.length?N/pts.length:1;P=[];for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,rr=Math.sqrt(1-y*y),t=i*2.399963;const k=Math.floor(i/step),isP=pts.length&&Math.floor(k*step)===i&&k<pts.length;const src=isP?pts[k]:null;const shell=isP?1:.82+((i*37)%17)/100;P.push({x:Math.cos(t)*rr*shell,y:y*shell,z:Math.sin(t)*rr*shell,c:isP?src.c:'#ff8a3d',r:isP?src.r:1.1,lit:!!isP})}
+ if(!raf)loop()}
+function loop(){const W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr}
+ cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);const R=Math.min(W,H)*.4,ox=W/2,oy=H/2;
+ if(!drag){rot.y+=vel.y;rot.x+=vel.x;vel.x*=.95;vel.y=vel.y*.97+.004*.03}
+ const sy=Math.sin(rot.y),cy=Math.cos(rot.y),sx=Math.sin(rot.x),cxr=Math.cos(rot.x);
+ const g=cx.createRadialGradient(ox,oy,0,ox,oy,R*1.3);g.addColorStop(0,'rgba(255,138,61,.18)');g.addColorStop(1,'rgba(255,138,61,0)');cx.fillStyle=g;cx.beginPath();cx.arc(ox,oy,R*1.3,0,7);cx.fill();
+ const pr=P.map(p=>{let x=p.x*cy+p.z*sy,z=-p.x*sy+p.z*cy,y=p.y*cxr-z*sx;z=p.y*sx+z*cxr;const s=1/(1.9-z*.5);return{X:ox+x*R*s*1.25,Y:oy+y*R*s*1.25,z,s,p}}).sort((a,b)=>a.z-b.z);
+ for(const q of pr){const a=q.p.lit?.45+.55*(q.z+1)/2:.12+.35*(q.z+1)/2;cx.globalAlpha=a;cx.fillStyle=q.p.c;if(q.p.lit){cx.shadowColor=q.p.c;cx.shadowBlur=10}else cx.shadowBlur=0;cx.beginPath();cx.arc(q.X,q.Y,q.p.r*q.s*1.2,0,7);cx.fill()}
+ cx.globalAlpha=1;cx.shadowBlur=0;raf=matchMedia('(prefers-reduced-motion: reduce)').matches&&!drag?0:requestAnimationFrame(loop)}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY};moved=0;cv.style.cursor='grabbing'};
+cv.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);rot.y+=dx*.008;rot.x+=dy*.008;vel={x:dy*.0012,y:dx*.0012};drag={x:e.clientX,y:e.clientY};if(!raf)loop()};
+cv.onpointerup=cv.onpointercancel=()=>{const tap=moved<6;drag=null;cv.style.cursor='grab';if(tap&&S.fx&&S.fx.leagues)hvOpen('home')};
+/* hive wiring: leagues are the categories */
+HV.H={clusterItems,get AREAS(){return areas()},get PC(){const o={home:'#ff8a3d'};Object.entries(areas()).forEach(([k,v])=>o[k]=v.hex);return o},get PN(){const o={};(S.fx&&S.fx.leagues||[]).forEach((l,i)=>o['l'+i]=l.short);return o},goTo:k=>{const i=+String(k).slice(1);if(!isNaN(i)){S.fxL=i;render();window.scrollTo({top:$('app').offsetTop-10,behavior:'smooth'})}},acts,cur:()=>'home'};
+hiveSetup(HV.H);window.__NXhive=()=>hvOpen("home");
+/* ---------- data ---------- */
+render();
+(async()=>{let db=null;try{db=await claude.use('db')}catch{}if(!db){S.dbState='none';render();return}S.db=db;S.dbState='ready';
+ db.doc('settings/profile').onSnapshot(s=>{S.profile=s.exists?s.data():null;render()},()=>{});
+ db.doc('fantasy/sleeper').onSnapshot(s=>{S.fx=s.exists?s.data():null;render()},()=>{})})();
+}</script>
+</body></html>
