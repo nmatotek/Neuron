@@ -89,7 +89,7 @@ h2{font-size:18px}
 <body>
 <header>
   <h1>Inspiration gallery · Batch 001</h1>
-  <p>Each tile is a quick, rough demo built from scratch: what the idea would feel like inside Neuron, where it came from, and why it would look good. Every idea is parked until you say "build inspo N".</p>
+  <p>Each tile is a quick, rough demo built from scratch: what the idea would feel like inside Neuron, where it came from, and why it would look good. Every idea is parked until you say "build inspo N". All names and numbers are invented sample data.</p>
 </header>
 <main class="grid">
 
@@ -102,7 +102,7 @@ h2{font-size:18px}
     <span class="num">Inspo 1</span><h2>Holo foil on cards</h2>
     <div class="row"><b>Where it came from</b><a href="https://poke-holo.simey.me/" target="_blank" rel="noopener">Pokémon Cards CSS</a> by Simon Goellner. A web developer rebuilt the real foil of rare cards using only CSS layers and blend modes, and it went viral on CSS-Tricks.</div>
     <div class="row"><b>Why it'd look cool</b>Your collection stops being a list and becomes something you want to touch. The rainbow foil and glare move with your finger or your phone's tilt, and the higher the grade, the stronger the shine.</div>
-    <div class="tags"><span class="tag">Pokémon</span><span class="tag">Effort M</span></div>
+    <div class="tags"><span class="tag">Cards</span><span class="tag">Effort M</span></div>
   </div>
 </section>
 
@@ -127,7 +127,7 @@ h2{font-size:18px}
 </section>
 
 <section class="tile">
-  <div class="stage"><div class="sowhat"><div class="line" id="sw"></div><div class="mini"><div><b>22–4</b>record</div><div><b>#1</b>seed</div><div><b>Wk 15</b>playoffs</div></div></div></div>
+  <div class="stage"><div class="sowhat"><div class="line" id="sw"></div><div class="mini"><div><b>9–4</b>record</div><div><b>2nd</b>seed</div><div><b>Next wk</b>playoffs</div></div></div></div>
   <div class="body">
     <span class="num">Inspo 4</span><h2>"So what" line on every tab</h2>
     <div class="row"><b>Where it came from</b>Amplitude, Linktree and Fey put one plain sentence above the chart that says what changed, before you read any numbers.</div>
@@ -151,7 +151,7 @@ h2{font-size:18px}
   <div class="body">
     <span class="num">Inspo 6</span><h2>Synapse lines between dots</h2>
     <div class="row"><b>Where it came from</b><a href="https://obsidian.md/help/plugins/graph" target="_blank" rel="noopener">Obsidian's graph view</a>: notes drawn as a living web, connected by force physics, with a "local graph" when you focus on one.</div>
-    <div class="row"><b>Why it'd look cool</b>It makes Neuron an actual neural network. Tap the song-mashup idea and its research, its TikTok and its project light up together, while everything else dims.</div>
+    <div class="row"><b>Why it'd look cool</b>It makes Neuron an actual neural network. Tap one idea and its research, the video it came from and its project light up together, while everything else dims.</div>
     <div class="tags"><span class="tag">Soma</span><span class="tag">Effort M</span></div>
   </div>
 </section>
@@ -185,7 +185,7 @@ h2{font-size:18px}
   <div class="body">
     <span class="num">Inspo 9</span><h2>Calm mode</h2>
     <div class="row"><b>Where it came from</b>Plausible (five stats and a chart) and Revolut (balance and three buttons) are praised for everything they leave out.</div>
-    <div class="row"><b>Why it'd look cool</b>The clutter melts away and only your top three light up. It's a good default for your friend's edition, so first-timers aren't overwhelmed.</div>
+    <div class="row"><b>Why it'd look cool</b>The clutter melts away and only your top three light up. It's a good default for the shared editions, so first-timers aren't overwhelmed.</div>
     <div class="tags"><span class="tag">Soma</span><span class="tag">Effort S</span></div>
   </div>
 </section>
@@ -213,7 +213,7 @@ wshow();setInterval(()=>{wi=(wi+1)%W.length;wshow();},2600);
 const ring=document.getElementById('ring'),vn=document.getElementById('vn');const V=82;
 setTimeout(()=>{ring.style.strokeDashoffset=390*(1-V/100);let k=0;const t=setInterval(()=>{k+=2;vn.textContent=Math.min(k,V);if(k>=V)clearInterval(t);},35);},300);
 // 4 so what
-const lines=['22–4, #1 seed. Playoffs start Week 15. Your flex is the weak spot.','Dynasty: 15–11, #4. One win clinches a bye.'];let li=0;const sw=document.getElementById('sw');
+const lines=['9–4, 2nd seed. Playoffs start next week. Your flex is the weak spot.','Keeper league: 7–6, 5th. One more win gets you in.'];let li=0;const sw=document.getElementById('sw');
 function type(){const t=lines[li];let i=0;sw.textContent='';const iv=setInterval(()=>{sw.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(iv);setTimeout(()=>{li=(li+1)%lines.length;type();},2600);}},R?0:28);}type();
 // 5 firing + 9 calm share dot layouts
 const C={fx:'#ff8a3d',poke:'#ffd23f',money:'#3ddc97',res:'#c77dff',acc:'#7c9cff'};
@@ -224,7 +224,7 @@ const calm=document.getElementById('calm');dots(calm,(i)=>i<3?'':'x');
 document.getElementById('calmBtn').onclick=e=>{calm.classList.toggle('on');e.target.textContent='Calm mode: '+(calm.classList.contains('on')?'on':'off');};
 // 6 synapse
 const cv=document.getElementById('syn'),g=cv.getContext('2d');
-const N=[{x:270,y:190,r:18,c:C.acc,l:'Soma'},{x:110,y:90,r:12,c:C.res,l:'Mashup research'},{x:420,y:80,r:12,c:C.fx,l:'Mashup project'},{x:130,y:300,r:11,c:C.poke,l:'TikTok'},{x:430,y:300,r:10,c:C.money,l:'Budget'},{x:270,y:60,r:9,c:C.res,l:'DORA'},{x:60,y:200,r:8,c:C.poke,l:'Grader'},{x:480,y:190,r:8,c:C.fx,l:'Sleeper'}];
+const N=[{x:270,y:190,r:18,c:C.acc,l:'Soma'},{x:110,y:90,r:12,c:C.res,l:'Research'},{x:420,y:80,r:12,c:C.fx,l:'Project'},{x:130,y:300,r:11,c:C.poke,l:'Video'},{x:430,y:300,r:10,c:C.money,l:'Budget'},{x:270,y:60,r:9,c:C.res,l:'DORA'},{x:60,y:200,r:8,c:C.poke,l:'Grader'},{x:480,y:190,r:8,c:C.fx,l:'Sleeper'}];
 const E=[[0,1],[0,2],[1,2],[1,3],[2,3],[0,4],[0,5],[5,1],[0,6],[0,7],[7,2]];let sel=1,t0=0;
 function draw(ts){g.clearRect(0,0,540,380);N.forEach((n,i)=>{n.dx=Math.sin(ts/900+i)*3;n.dy=Math.cos(ts/1100+i*2)*3;});
  const hot=new Set([sel]);E.forEach(([a,b])=>{if(a===sel)hot.add(b);if(b===sel)hot.add(a);});

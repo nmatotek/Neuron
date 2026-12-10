@@ -367,8 +367,13 @@ const S={coll:SNAP.coll,plan:SNAP.plan,inputs:SNAP.inputs,cal:SNAP.cal,
 function species(n){let s=n.replace(/\s*\((JP|CN|Cosmos Holo|Top|Bottom|30th Celebration)\)/g,'').replace(/\s*-\s*\d+.*$/,'').trim();
   s=s.replace(/\s+(ex|EX|GX|V|VSTAR|VMAX)$/,'').trim().replace(/^(Mega|Alolan|Galarian|Hisuian|Paldean|Dark)\s+/,'');
   if(s.includes('&'))s=s.split('&')[0].trim();return s.replace(' Legend','').replace(/\s+/g,' ').trim()}
+const CARD_HDR=['Portfolio Name','Category','Set','Product Name','Card Number','Rarity','Variance','Grade','Card Condition','Average Cost Paid','Quantity','Market Price','Price Override'];
+function collRows(){const base=S.coll||[];const h=base[0]&&base[0].length?base[0]:CARD_HDR;const ix=k=>h.findIndex(x=>String(x).startsWith(k));
+  const mine=(S.myCards||[]).map(c=>{const r=new Array(h.length).fill('');const put=(k,v)=>{const i=ix(k);if(i>=0)r[i]=v};
+    put('Portfolio Name','Added');put('Category','Pokemon');put('Set',c.set||'');put('Product Name',c.n||'');put('Card Number',c.num||'');put('Rarity',c.r||(c.sealed?'':'—'));put('Grade',c.g||'Ungraded');put('Quantity',c.q||1);put('Market Price',c.p||0);return r});
+  return[h,...base.slice(1),...mine]}
 function poke(){
-  const v=S.coll||[];const h=v[0]||[];const ix=k=>h.findIndex(x=>String(x).startsWith(k));
+  const v=collRows();const h=v[0]||[];const ix=k=>h.findIndex(x=>String(x).startsWith(k));
   const I={cat:ix('Category'),set:ix('Set'),n:ix('Product Name'),num:ix('Card Number'),r:ix('Rarity'),g:ix('Grade'),q:ix('Quantity'),p:ix('Market Price'),o:ix('Price Override')};
   const chars={},slabs=[],sealedItems=[];let total=0,cards=0,sealed=0,cardV=0;
   for(const r of v.slice(1)){if(!r||String(r[I.cat])!=='Pokemon')continue;const n=String(r[I.n]||'');
@@ -417,13 +422,46 @@ function applyLocal(path,data){const [col,id]=path.split('/');
   if(col==='body'){S.body=S.body.filter(b=>b.date!==id);if(data)S.body.push(data)}
   if(col==='money'){S.moneyLog=S.moneyLog.filter(b=>b.id!==id);if(data)S.moneyLog.push(data)}
   if(col==='plans'){S.plans=S.plans.filter(b=>b.id!==id);if(data)S.plans.push(data)}
-  if(col==='projects'){if(data)S.proj[id]=data;else delete S.proj[id]}if(col==='rtopics'){S.rtopics=(S.rtopics||[]).filter(b=>b.id!==id);if(data)S.rtopics.push(data)}if(col==='ideas'){S.myIdeas=(S.myIdeas||[]).filter(b=>b.id!==id);if(data)S.myIdeas.push(data)}if(col==='grades'){S.grades=(S.grades||[]).filter(b=>b.id!==id);if(data)S.grades.push(data)}
+  if(col==='projects'){if(data)S.proj[id]=data;else delete S.proj[id]}if(col==='rtopics'){S.rtopics=(S.rtopics||[]).filter(b=>b.id!==id);if(data)S.rtopics.push(data)}if(col==='ideas'){S.myIdeas=(S.myIdeas||[]).filter(b=>b.id!==id);if(data)S.myIdeas.push(data)}if(col==='grades'){S.grades=(S.grades||[]).filter(b=>b.id!==id);if(data)S.grades.push(data)}if(col==='cards'){S.myCards=(S.myCards||[]).filter(b=>b.id!==id);if(data)S.myCards.push(data)}
   if(col==='health'&&id==='latest')S.health=data||null
   if(col==='fantasy'){if(id==='fb')S.fantasyFB=data||null;if(id==='bb')S.fantasyBB=data||null;if(id==='sleeper')S.fx=data||null}}
 async function save(path,data,quiet){applyLocal(path,data);if(!quiet)render(true);if(!S.db)return;try{await S.db.doc(path).set(data)}catch(e){S.dbState='error';render(true)}}
 async function del(path){applyLocal(path,null);render(true);if(S.db)try{await S.db.doc(path).delete()}catch{}}
 
 /* ---------- oura import ---------- */
+function cardSheet(){const mine=(S.myCards||[]).slice().sort((a,b)=>(b.created||0)-(a.created||0));
+  openSheet(`<h2 style="margin:0 0 4px;font:700 22px Sora">Add a card</h2><p class="note">Saved to your private collection. It counts in your totals right away.</p>
+  <div class="sec" style="margin-top:12px"><span>ASK CLAUDE</span></div>
+  <form id="cAskF" class="fld" style="margin-top:0"><input id="cAsk" placeholder="e.g. Charizard ex 199/165 PSA 10, paid $250" maxlength="300"><button class="btn a">Add</button></form>
+  <p class="note" id="cAskMsg" style="min-height:1.2em"></p>
+  <div class="sec"><span>OR BY HAND</span></div>
+  <form id="cF" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+   <input id="cN" placeholder="Card name" required style="grid-column:1/-1"><input id="cS" placeholder="Set"><input id="cNum" placeholder="Number (e.g. 199/165)">
+   <input id="cG" placeholder="Grade (blank = raw)"><input id="cQ" type="number" min="1" value="1" placeholder="Qty">
+   <input id="cP" type="number" min="0" step="0.01" placeholder="Value each ($)" style="grid-column:1/-1">
+   <label class="note" style="grid-column:1/-1;display:flex;gap:8px;align-items:center"><input id="cSealed" type="checkbox"> Sealed product (box, ETB, pack)</label>
+   <button class="btn a" style="grid-column:1/-1">Save card</button></form>
+  ${mine.length?`<div class="sec"><span>ADDED HERE · ${mine.length}</span></div><div class="g" style="padding:2px 14px">${mine.slice(0,40).map(c=>`<div class="row"><span>${esc(c.n)}<br><span class="mute" style="font-size:12px">${esc([c.set,c.num,c.g].filter(Boolean).join(' · '))}${c.q>1?' · ×'+c.q:''}</span></span><span class="r">${money(c.p*(c.q||1),0)} <button class="tagp" data-cdel="${esc(c.id)}" aria-label="Remove">✕</button></span></div>`).join('')}</div>`:''}`,
+  B=>{const add=c=>{const id='c'+Date.now()+Math.random().toString(36).slice(2,6);save('cards/'+id,{id,created:Date.now(),n:String(c.n||'').slice(0,120),set:String(c.set||'').slice(0,80),num:String(c.num||'').slice(0,20),g:String(c.g||'').slice(0,20),r:c.sealed?'':String(c.r||'—').slice(0,30),q:Math.max(1,Math.round(+c.q||1)),p:Math.max(0,+c.p||0),sealed:!!c.sealed})};
+   B.querySelector('#cF').onsubmit=e=>{e.preventDefault();const g=k=>B.querySelector(k).value.trim();const sealed=B.querySelector('#cSealed').checked;
+     add({n:g('#cN'),set:g('#cS'),num:sealed?'':g('#cNum'),g:g('#cG'),q:g('#cQ'),p:g('#cP'),sealed});toast('Card added');closeSheet();renderPage('poke')};
+   B.querySelector('#cAskF').onsubmit=async e=>{e.preventDefault();const t=B.querySelector('#cAsk').value.trim();const m=B.querySelector('#cAskMsg');if(!t)return;
+     let smp=null;try{smp=await claude.use('sample')}catch{}if(!smp){m.textContent='Asking Claude needs the published page in Claude. Add it by hand below.';return}
+     m.textContent='Reading that…';
+     const prompt=`Turn this description of Pokémon TCG items into JSON. Return ONLY {"cards":[{"n":string,"set":string,"num":string,"g":string,"q":number,"p":number,"sealed":boolean}]}. n = card or product name; set = set name if given; num = card number like 199/165 if given; g = grade like "PSA 10" or "" if raw; q = quantity (default 1); p = value or price paid per item in USD if given, else 0; sealed = true for boxes, ETBs, packs, tins. Never invent a set, number, grade or price that isn't in the text. Text: ${JSON.stringify(t)}`;
+     try{let out;if(typeof smp.json==='function')out=await smp.json(prompt);else{const r=await smp(prompt);out=JSON.parse(r.text.replace(/^[^{]*/,'').replace(/[^}]*$/,''))}
+       const cs=(out&&out.cards||[]).filter(c=>c&&c.n);if(!cs.length){m.textContent='Couldn’t find a card in that. Try the form below.';return}
+       cs.slice(0,20).forEach(add);toast(cs.length+' added');closeSheet();renderPage('poke')}catch{m.textContent='That didn’t work. Try again, or use the form below.'}};
+   B.querySelectorAll('[data-cdel]').forEach(b=>b.onclick=()=>{del('cards/'+b.dataset.cdel);b.closest('.row').remove();renderPage('poke')})})}
+function cardCsvPick(){const i=document.createElement('input');i.type='file';i.accept='.csv,text/csv';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;
+  const text=await f.text();const rows=[];let row=[],c='',q=false;for(let k=0;k<text.length;k++){const ch=text[k];if(q){if(ch==='"'){if(text[k+1]==='"'){c+='"';k++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===','){row.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[k+1]==='\n')k++;row.push(c);c='';if(row.some(x=>x.trim()))rows.push(row);row=[]}else c+=ch}
+  if(c||row.length){row.push(c);if(row.some(x=>x.trim()))rows.push(row)}
+  if(rows.length<2){toast('That file has no rows.');return}const h=rows[0].map(x=>x.trim().toLowerCase());const col=(...ks)=>h.findIndex(x=>ks.some(k=>x.startsWith(k)));
+  const I={n:col('product name','name','card'),set:col('set'),num:col('card number','number','no'),r:col('rarity'),g:col('grade'),q:col('quantity','qty','count'),p:col('price override','market price','price','value'),cat:col('category')};
+  if(I.n<0){toast('Couldn’t find a card name column.');return}let n=0;
+  for(const r of rows.slice(1)){if(I.cat>=0&&r[I.cat]&&!/pok/i.test(r[I.cat]))continue;const name=(r[I.n]||'').trim();if(!name)continue;const id='c'+Date.now()+(n++)+Math.random().toString(36).slice(2,5);
+    save('cards/'+id,{id,created:Date.now(),n:name.slice(0,120),set:(r[I.set]||'').slice(0,80),num:(I.num>=0?r[I.num]:'').slice(0,20),r:(I.r>=0?r[I.r]:'').slice(0,30),g:(I.g>=0&&r[I.g]&&!/ungraded/i.test(r[I.g])?r[I.g]:'').slice(0,20),q:Math.max(1,Math.round(num(I.q>=0?r[I.q]:1)||1)),p:Math.max(0,num(I.p>=0?r[I.p]:0)||0),sealed:I.num>=0&&!String(r[I.num]||'').trim()&&I.r>=0&&!String(r[I.r]||'').trim()},true);if(n>=1500)break}
+  render(true);toast(n+' cards imported')};i.click()}
 async function ouraFromImage(file){const st=$('ouraStatus');let sample=null;try{sample=await claude.use('sample')}catch{}
   if(!sample){st.textContent='Reading screenshots needs the published page in Claude.';return}
   st.textContent='Reading screenshot…';
@@ -707,11 +745,11 @@ function pgPoke(){const P=poke();const slabV=P.slabs.reduce((a,s)=>a+s.v,0),sel=
   const strip=`<div class="ptabs" role="tablist">${[tabList()[0],'Grader',...tabList().slice(1)].map(t=>`<button role="tab" data-ptab="${esc(t)}" aria-pressed="${S.sheetTab===t}">${esc(t)}</button>`).join('')}</div>`;
   const top=`<div class="g pkTop"><div class="kick">POKÉMON · COLLECTION TRACKER</div><div class="pkn">${cnt(P.grand,'money')}</div><span class="mute pks">total collection value</span><div class="pkbar" aria-hidden="true"><i style="width:${P.grand?Math.max(2,P.cardV/P.grand*100).toFixed(1):0}%"></i></div><div class="pkleg"><span><i class="a"></i>Cards & slabs <b>${money(P.cardV,0)}</b></span><span><i></i>Sealed <b>${money(P.sealed,0)}</b></span></div></div>${strip}`;
   if(S.sheetTab==='Grader')return top+graderHTML(S.gSub==='queue'?pgSheetTab('Grade Queue'):'');if(S.sheetTab!=='Overview')return top+`<div class="sec"><span>${esc(S.sheetTab.toUpperCase())}</span></div>`+pgSheetTab(S.sheetTab);
-  return top+`
+  return top+(P.grand?'':`<div class="g" style="padding:14px 16px;margin-top:10px"><b>Start your collection</b><p class="note" style="margin:6px 0 10px">Import your card list (a Collectr CSV export or a Google Sheet), or add cards one at a time, by hand or by telling Claude what you have.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn a" data-act="pkCsv">⇪ Import a list</button><button class="btn" data-act="pkAdd">+ Add a card</button></div></div>`)+`
   <div class="seg" style="margin-top:12px;display:flex"><button style="flex:1" data-pt="cards" aria-pressed="${S.pokeTab!=='sealed'}">Cards & Slabs</button><button style="flex:1" data-pt="sealed" aria-pressed="${S.pokeTab==='sealed'}">Sealed</button></div>
   ${S.pokeTab==='sealed'?sealedView(P):`<p class="note" style="margin:10px 2px 0">${P.cards} character cards · ${P.chars.length} characters</p>
   <div class="snap" style="margin-top:12px">${[['IN SLABS',cnt(slabV,'money'),Math.round(slabV/P.total*100)+'% of value'],['TOP 3',cnt(P.chars.slice(0,3).reduce((a,c)=>a+c.v,0)/P.total*100,'pct'),P.chars.slice(0,3).map(c=>c.id).join(', ')],['PIKACHU',cnt(pk?pk.q:0),'cards · '+money(pk?pk.v:0,0)]].map(([l,v,s])=>`<div class="g stat"><div class="l"><span>${l}</span></div><div class="v">${v}</div><div class="s">${esc(s)}</div></div>`).join('')}</div>
-  ${acts([['pkSell','Sell → loan','tick slabs','$'],['pkList','Change view','bars · map · list','▦'],['pkTracker','Open tracker','Google Sheet','↗'],['pkNet','Network map','characters as stocks','✺']])}
+  ${acts([['pkSell','Sell → loan','tick slabs','$'],['pkList','Change view','bars · map · list','▦'],['pkTracker','Open tracker','Google Sheet','↗'],['pkNet','Network map','characters as stocks','✺'],['pkAdd','Add a card','by hand or ask Claude','+'],['pkCsv','Import your list','Collectr CSV export','⇪']])}
   <div class="sec"><span>CHARACTERS</span><span class="seg"><button data-pv="bars" aria-pressed="${S.pokeView==='bars'}">Bars</button><button data-pv="tree" aria-pressed="${S.pokeView==='tree'}">Map</button><button data-pv="list" aria-pressed="${S.pokeView==='list'}">List</button></span></div>
   ${S.pokeView==='bars'?`<div class="g cbars" id="cbars">${P.chars.slice(0,30).map((c,i,a)=>`<button class="cbar" data-char="${esc(c.id)}"><span class="k">${i+1}</span><span class="nm">${esc(c.id)} <span>· ${c.q} card${c.q===1?'':'s'}</span></span><span class="r">${money(c.v,0)}</span><span class="tr"><i style="width:${Math.max(2,c.v/(a[0].v||1)*100).toFixed(1)}%"></i></span><span class="pc">${P.total?(c.v/P.total*100).toFixed(1):'0'}%</span></button>`).join('')}</div><p class="note">Top ${Math.min(30,P.chars.length)} by value, with each one’s share of your character cards. Tap one for its cards.</p>`:S.pokeView==='tree'?'<div class="tm" id="tm"></div><p class="note">Tap a tile for its cards.</p>':`<div class="g" style="padding:2px 16px">${P.chars.slice(0,30).map((c,i)=>`<div class="row"><span>${i+1}. ${esc(c.id)} <span class="mute">· ${c.q}</span></span><span class="r">${money(c.v)}</span></div>`).join('')}</div>`}
   <div class="sec"><span>SELL → LOAN</span><span style="color:var(--poke)">${money(sel,0)}</span></div>
@@ -903,7 +941,7 @@ function swipeable(el){const fg=el.querySelector('.fg');let x0=null,dx=0,y0=0,lo
 
 const scrollTo_=id=>later(()=>{const el=typeof id==='string'?$(id)||document.querySelector(id):id;if(el)el.scrollIntoView({block:'center',behavior:'smooth'})});
 const ACT={qLog:()=>{goTo('body');scrollTo_('logToday')},qPay:()=>moneySheet(),qPlan:()=>{goTo('proj');later(()=>{const i=$('pText');if(i){i.scrollIntoView({block:'center'});i.focus()}})},qOura:()=>{goTo('body');scrollTo_('importOura')},qSim:()=>{goTo('money');scrollTo_('whatif')},qSell:()=>{goTo('poke');scrollTo_('.slab')},
- pkSell:()=>scrollTo_('.slab'),pkList:()=>{const o=['bars','tree','list'];S.pokeView=o[(o.indexOf(S.pokeView)+1)%3];renderPage('poke')},mLog:()=>moneySheet(),mSim:()=>scrollTo_('whatif'),mSell:()=>{goTo('poke');scrollTo_('.slab')},
+ pkSell:()=>scrollTo_('.slab'),pkAdd:()=>cardSheet(),pkCsv:()=>cardCsvPick(),pkList:()=>{const o=['bars','tree','list'];S.pokeView=o[(o.indexOf(S.pokeView)+1)%3];renderPage('poke')},mLog:()=>moneySheet(),mSim:()=>scrollTo_('whatif'),mSell:()=>{goTo('poke');scrollTo_('.slab')},
  tToday:()=>{S.day=TODAYK;renderPage('time')},tAll:()=>{S.day=null;renderPage('time')},tAsk:()=>openAsk('Plan my week: what needs prep, and where are the pinch points?'),
  bPaste:()=>pasteSheet(),mUnlock:()=>unlockSheet(),bLog:()=>scrollTo_('logToday'),bShot:()=>$('ouraImg')&&$('ouraImg').click(),bCsv:()=>$('ouraCsv')&&$('ouraCsv').click(),bAsk:()=>openAsk('How am I sleeping lately, and what stands out?'),
  pAdd:()=>{const i=$('pText');if(i){i.scrollIntoView({block:'center',behavior:'smooth'});i.focus()}},pReview:()=>scrollTo_('saidDone'),pAsk:()=>openAsk("What did I say I'd do and haven't done? What's slipping?"),pStatus:()=>scrollTo_('projList'),pIdeas:()=>scrollTo_('ideaVault')};
@@ -975,7 +1013,7 @@ $('refresh').onclick=async()=>{const b=$('refresh');if(S.sheetTab&&S.sheetTab!==
   try{db.collection('settings').onSnapshot(s=>{for(const d of s.docs||[]){if(d.id==='lock'){const was=hasLock();LK.cfg=d.data();if(!was&&hasLock())veil(true)}}},()=>{})}catch{}
   try{db.collection('health').onSnapshot(s=>{for(const d of s.docs||[]){if(d.id==='latest')S.health=d.data()}render(true)},()=>{})}catch{}
   try{db.collection('fantasy').onSnapshot(s=>{for(const d of s.docs||[]){if(d.id==='fb')S.fantasyFB=d.data();if(d.id==='bb')S.fantasyBB=d.data();if(d.id==='sleeper')S.fx=d.data()}render(true)},()=>{})}catch{}
-  sub('body',d=>S.body=d.filter(x=>x&&x.date));sub('money',d=>S.moneyLog=d.filter(x=>x&&x.id));sub('plans',d=>S.plans=d.filter(x=>x&&x.id));sub('ideas',d=>S.myIdeas=d.filter(x=>x&&x.id));sub('rtopics',d=>S.rtopics=d.filter(x=>x&&x.id));sub('grades',d=>S.grades=d.filter(x=>x&&x.id));
+  sub('body',d=>S.body=d.filter(x=>x&&x.date));sub('money',d=>S.moneyLog=d.filter(x=>x&&x.id));sub('plans',d=>S.plans=d.filter(x=>x&&x.id));sub('ideas',d=>S.myIdeas=d.filter(x=>x&&x.id));sub('rtopics',d=>S.rtopics=d.filter(x=>x&&x.id));sub('grades',d=>S.grades=d.filter(x=>x&&x.id));sub('cards',d=>S.myCards=d.filter(x=>x&&x.id));
   try{db.collection('projects').onSnapshot(s=>{const o={};for(const d of s.docs||[]){const v=d.data();const id=(v&&v.key)||d.id;if(id)o[id]=v}S.proj=o;render(true)},()=>{})}catch{}})();
 
 /* ---------- privacy lock: money values blurred until Face ID / Touch ID (or PIN) ---------- */
