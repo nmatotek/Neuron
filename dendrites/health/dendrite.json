@@ -1,0 +1,19 @@
+{
+  "id": "health",
+  "name": "Health",
+  "color": "#ff6f91",
+  "description": "Sleep, readiness, activity, HRV and steps from pasted Oura summaries, a CSV, or typed in. 7-day averages, sparklines and takeaways.",
+  "synapses": [],
+  "files": {
+    "js": [
+      "health.js"
+    ],
+    "css": [
+      "health.css"
+    ]
+  },
+  "capabilities": {
+    "sample": {}
+  },
+  "owner": "@nmatotek"
+}

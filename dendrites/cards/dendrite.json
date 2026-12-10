@@ -1,0 +1,34 @@
+{
+  "id": "cards",
+  "name": "Cards",
+  "color": "#ffd23f",
+  "description": "Card collection tracker: value by set, cards and slabs vs. sealed, top 10, CSV or Google Sheet import, and a photo grade estimator.",
+  "synapses": [
+    "google-sheets"
+  ],
+  "files": {
+    "js": [
+      "cards.js"
+    ],
+    "css": [
+      "cards.css"
+    ],
+    "guide": "GUIDE.md"
+  },
+  "capabilities": {
+    "sample": {
+      "images": true
+    },
+    "mcp": {
+      "servers": [
+        {
+          "server": "Google Sheets",
+          "tools": [
+            "get_values"
+          ]
+        }
+      ]
+    }
+  },
+  "owner": "@nmatotek"
+}

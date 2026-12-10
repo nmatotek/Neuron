@@ -1,0 +1,40 @@
+name: checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - name: Install test tools
+        run: npm ci
+      - name: Build every edition
+        run: |
+          python3 tools/build.py --all --live
+          python3 tools/build.py --all
+      - name: Privacy scan (repo and built pages)
+        run: python3 tools/privacy_scan.py
+      - name: Smoke tests (first run, empty states, sample data, private storage, PIN, refresh)
+        run: node --test tests/smoke.test.mjs
+      - name: Install Chromium for the layout check
+        run: npx playwright install --with-deps chromium
+      - name: Layout at phone and desktop width
+        run: npx playwright test
+      - name: Keep screenshots and built pages
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: neuron-build-and-screenshots
+          path: |
+            dist/
+            test-results/
+          retention-days: 14

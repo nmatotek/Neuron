@@ -1,0 +1,8 @@
+/* Time Dendrite */
+.tmstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0 4px}
+.tmday{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;color:inherit;font:inherit;cursor:pointer;position:relative;overflow:hidden;min-height:72px}
+.tmday span{font-size:11px;color:var(--mute)}.tmday b{font-size:18px}.tmday small{font-size:11px;color:var(--mute);position:relative}
+.tmday i{position:absolute;left:0;right:0;bottom:0;height:var(--h);background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.tmday.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.tmt{flex:none;width:64px;font-weight:700;font-size:13px;line-height:1.25}
+a.li{color:inherit;text-decoration:none}
