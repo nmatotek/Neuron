@@ -37,4 +37,4 @@ python tools/build.py fantasy
 
 Want the whole thing? Attach [`releases/neuron-starter.skill`](releases/neuron-starter.skill) to a Claude chat and say **"set up Neuron"**. Claude publishes your own private copy with no data in it. The source is in [`neuron/`](neuron/), and [CHANGELOG.md](CHANGELOG.md) lists what's in each version.
 
-Maintainers: personal builds are cleaned with `python tools/sanitize_neuron.py <index.html> <neuron_ext.js> neuron/` before every commit. It fails if any personal data is left.
+Maintainers: personal builds are cleaned with `python tools/sanitize_neuron.py <index.html> <neuron_ext.js> neuron/ --rules <private rules>` before every commit. The rules file is private and never committed. The script fails if any personal data is left.
