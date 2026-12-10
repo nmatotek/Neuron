@@ -7,6 +7,11 @@ All notable changes to Neuron. Versions follow [SemVer](https://semver.org/); `-
 ### Fixed
 - Inspiration batch 001: fixed the broken gallery link, swapped real-looking league records and a personal project name for invented samples, renamed the Pokémon tab to Cards, and filled in the missing "What it does there" lines.
 
+## [0.1.1-beta] - 2026-12-10
+
+### Fixed
+- Neuron · Fantasy no longer shows "missing requirements": the build now leaves out the core's calls for connectors and Claude requests when an edition doesn't use them, and fails if a page asks for anything it doesn't declare.
+
 ## [1.0] - 2026-12-10 · Neuron starter (single-file build in `neuron/`)
 
 The first full Neuron, with every feature and none of the owner's data. Built with `python tools/sanitize_neuron.py`, which refuses to write if anything personal survives.
