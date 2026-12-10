@@ -33,6 +33,8 @@ python tools/build.py fantasy
 
 ## Neuron starter (the full app)
 
+**Get it in two taps: [nmatotek.github.io/Neuron](https://nmatotek.github.io/Neuron/)**
+
 Want the whole thing? Attach [`releases/neuron-starter.skill`](releases/neuron-starter.skill) to a Claude chat and say **"set up Neuron"**. Claude publishes your own private copy with no data in it. The source is in [`neuron/`](neuron/), and [CHANGELOG.md](CHANGELOG.md) lists what's in each version.
 
 Maintainers: personal builds are cleaned with `python tools/sanitize_neuron.py <index.html> <neuron_ext.js> neuron/` before every commit. It fails if any personal data is left.
