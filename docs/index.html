@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Get Neuron</title>
+<meta name="description" content="Neuron: a life dashboard that runs inside Claude. A glowing neural orb, with fantasy football, Pokémon cards, money, time, health, projects and research. Two taps to get your own.">
+<meta property="og:title" content="Get Neuron">
+<meta property="og:description" content="A life dashboard that runs inside Claude. Two taps to get your own.">
+<style>
+:root{--bg:#05060b;--ink:#eef1f7;--mute:#8d96ac;--gold:#ffd57a;--edge:rgba(255,255,255,.1);--glass:rgba(255,255,255,.04);--blue:#7fd8ff}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+body{min-height:100vh;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:64px 20px 80px}
+.kick{font:600 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:var(--gold)}
+h1{font-size:clamp(44px,11vw,84px);line-height:1;letter-spacing:-.03em;margin:14px 0 14px;font-weight:800}
+h1 span{background:linear-gradient(90deg,var(--gold),#ff8a3d 50%,#b08cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:19px;color:#c9cfdc;max-width:560px}
+.pick{display:flex;gap:8px;margin:34px 0 14px;background:var(--glass);border:1px solid var(--edge);border-radius:16px;padding:5px}
+.pick button{flex:1;border:0;background:none;color:var(--mute);font:600 14.5px inherit;font-family:inherit;padding:12px 8px;border-radius:12px;cursor:pointer;transition:all .25s}
+.pick button[aria-pressed=true]{background:var(--gold);color:#1a1404}
+.ed{font-size:14px;color:var(--mute);min-height:44px;margin-bottom:18px}
+.steps{display:flex;flex-direction:column;gap:12px}
+.step{display:flex;gap:16px;align-items:center;padding:18px;border-radius:20px;border:1px solid var(--edge);background:rgba(10,12,20,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.n{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 17px inherit;font-family:inherit;color:#1a1404;background:var(--gold);box-shadow:0 0 24px rgba(255,213,122,.45)}
+.step div{flex:1;min-width:0}.step b{display:block;font-size:16.5px}.step span{font-size:13.5px;color:var(--mute)}
+.btn{flex:none;display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none;color:#1a1404;background:var(--gold);transition:transform .15s,box-shadow .2s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(255,213,122,.35)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--edge)}
+.copy{font:inherit;cursor:pointer;border:0}
+.alt{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap}
+h2{font-size:22px;margin:52px 0 14px;letter-spacing:-.01em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.f{padding:14px 16px;border-radius:16px;border:1px solid var(--edge);background:rgba(10,12,20,.6)}
+.f b{display:flex;align-items:center;gap:8px;font-size:15px}.f i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.f span{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+.faq details{border-top:1px solid var(--edge);padding:14px 2px}.faq summary{cursor:pointer;font-weight:650}.faq p{color:#c0c7d6;font-size:14.5px;margin-top:8px}
+footer{margin-top:50px;font-size:13px;color:var(--mute)}footer a{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--gold);color:#1a1404;font-weight:700;padding:10px 16px;border-radius:99px;transition:all .3s;z-index:2}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:560px){.step{flex-wrap:wrap}.step .btn{width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){canvas{display:none}}
+</style>
+</head>
+<body>
+<canvas id="orb" aria-hidden="true"></canvas>
+<main>
+  <div class="kick">NEURON · v1.0 · RUNS INSIDE CLAUDE</div>
+  <h1>Your life,<br><span>one neuron.</span></h1>
+  <p class="lead">A glowing neural orb you can tap into. Fantasy football with a research-backed lineup formula, a Pokémon card tracker and grader, plus money, time, health, projects and research. It's private to you, and Claude keeps it updated.</p>
+
+  <div class="pick" role="group" aria-label="Choose an edition">
+    <button type="button" aria-pressed="true" data-ed="full">Full Neuron</button>
+    <button type="button" aria-pressed="false" data-ed="fp">Fantasy + Pokémon</button>
+  </div>
+  <p class="ed" id="edText"></p>
+
+  <div class="steps">
+    <div class="step"><span class="n">1</span><div><b>Download Neuron</b><span>One small file (a Claude skill). Nothing to install.</span></div><a class="btn" id="dl" href="#" download>↓ Download</a></div>
+    <div class="step"><span class="n">2</span><div><b>Open Claude and attach it</b><span>The message is already typed. Attach the file you just downloaded and hit send.</span></div><a class="btn" id="open" href="#" target="_blank" rel="noopener">Open Claude ↗</a></div>
+    <div class="step"><span class="n">3</span><div><b>That's it</b><span>Claude builds your own private Neuron and sends you the link. Pin it, and it's yours.</span></div></div>
+  </div>
+
+  <div class="alt">
+    <a class="btn ghost" id="demo" href="#" target="_blank" rel="noopener">Try the demo first ↗</a>
+    <button class="btn ghost copy" id="cp" type="button">Copy the setup message</button>
+  </div>
+
+  <h2>What's inside</h2>
+  <div class="grid" id="feat"></div>
+
+  <h2>Questions</h2>
+  <div class="faq">
+    <details><summary>Is my data private?</summary><p>Yes. Your Neuron is your own Claude artifact, and only you can see it unless you share it. Nothing you add is sent here or to GitHub.</p></details>
+    <details><summary>What do I need?</summary><p>A Claude account. Fantasy data comes from Sleeper's public API, so you only need your Sleeper username, never a password. On some plans, Claude can't reach Sleeper directly. If yours can't, it hands you a tiny script to run once on a laptop.</p></details>
+    <details><summary>How do I update it later?</summary><p>Come back here, download the newest file, and tell Claude "update my Neuron with this". Your data stays put.</p></details>
+    <details><summary>How does "Who to Play" decide?</summary><p>It starts from Sleeper's projection and adjusts it by up to ±20%. The adjustment weighs opportunity (touches, targets, snaps, red-zone looks) at 44%, the Vegas team total at 28%, game script at 16% and the matchup at 12%. Then it compares your lineup with the best one and shows the swaps, or says "✓ Neuron agrees".</p></details>
+  </div>
+
+  <footer>Neuron is open source: <a href="https://github.com/nmatotek/Neuron">github.com/nmatotek/Neuron</a> · built with Claude</footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const REPO='https://github.com/nmatotek/Neuron/raw/main/releases/';
+const ED={
+  full:{file:'neuron-starter.skill',demo:'https://claude.ai/artifact/2LEhxiP2TZFztYgZYCx3fZ',
+    text:'Everything: Home, Pokémon, Money, Time, Health, Projects, Research and Fantasy.',
+    feat:[['#ffd23f','Pokémon','Collection, AI grader, tracker tabs'],['#ff8a3d','Fantasy','Sleeper sync, projections, Who to Play'],['#3fe0a5','Money','Payoff simulator, what-if sliders'],['#5aa9ff','Time','Your week at a glance'],['#ff6f91','Health','Oura import, sleep trends'],['#b08cff','Projects','Plans, idea vault'],['#4fe3d0','Research','Living briefs, knowledge map']]},
+  fp:{file:'neuron-fantasy-pokemon.skill',demo:'https://claude.ai/artifact/9nGMbDp1fh11RwEQx8rEKe',
+    text:'Just the fun stuff: Fantasy football and Pokémon cards, around the same orb.',
+    feat:[['#ff8a3d','Fantasy','Sleeper sync, projections, matchups, Who to Play'],['#ffd23f','Pokémon','Collection, AI grader, tracker tabs'],['#ffd57a','The orb','Honeycomb view, themes, tap anything']]}};
+const MSG='Set up Neuron for me from the attached skill file. Publish it as my own private artifact, then walk me through the first setup.';
+let cur='full';
+function set(k){cur=k;const e=ED[k];
+  document.querySelectorAll('.pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ed===k));
+  document.getElementById('edText').textContent=e.text;
+  const dl=document.getElementById('dl');dl.href=REPO+e.file;dl.setAttribute('download',e.file);
+  document.getElementById('open').href='https://claude.ai/new?q='+encodeURIComponent(MSG);
+  document.getElementById('demo').href=e.demo;
+  document.getElementById('feat').innerHTML=e.feat.map(([c,t,s])=>`<div class="f" style="--c:${c}"><b><i></i>${t}</b><span>${s}</span></div>`).join('')}
+document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>set(b.dataset.ed));
+const toast=t=>{const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)};
+document.getElementById('dl').addEventListener('click',()=>toast('Downloading. Now tap "Open Claude"'));
+document.getElementById('cp').onclick=async()=>{try{await navigator.clipboard.writeText(MSG);toast('Copied')}catch{toast('Copy failed. Hold to select instead')}};
+set('full');
+// the orb
+(()=>{const c=document.getElementById('orb'),x=c.getContext('2d');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cols=['#ffd23f','#ff8a3d','#3fe0a5','#5aa9ff','#ff6f91','#b08cff','#4fe3d0','#ffd57a'];let W,H,D,P=[];
+  const rs=()=>{D=Math.min(devicePixelRatio||1,2);W=c.width=innerWidth*D;H=c.height=innerHeight*D};rs();addEventListener('resize',rs);
+  for(let i=0;i<420;i++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,r=Math.pow(Math.random(),.5);P.push({x:Math.sqrt(1-u*u)*Math.cos(a)*r,y:u*r,z:Math.sqrt(1-u*u)*Math.sin(a)*r,c:cols[i%cols.length],s:Math.random()})}
+  let t=0;(function f(){t+=.0022;x.clearRect(0,0,W,H);const cx=W*.72,cy=H*.32,R=Math.min(W,H)*.34,ca=Math.cos(t),sa=Math.sin(t);
+    const g=x.createRadialGradient(cx,cy,0,cx,cy,R*1.4);g.addColorStop(0,'rgba(255,213,122,.16)');g.addColorStop(1,'rgba(255,213,122,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+    const pr=P.map(p=>{const X=p.x*ca-p.z*sa,Z=p.x*sa+p.z*ca;return{X:cx+X*R,Y:cy+p.y*R,Z,p}}).sort((a,b)=>a.Z-b.Z);
+    for(const q of pr){const fr=(1-q.Z)/2;x.globalAlpha=.15+.6*fr;x.fillStyle=q.p.c;x.beginPath();x.arc(q.X,q.Y,(1+q.p.s*1.6+fr)*D,0,7);x.fill()}
+    x.globalAlpha=1;requestAnimationFrame(f)})()})();
+</script>
+</body>
+</html>
