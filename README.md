@@ -51,3 +51,11 @@ GitHub Actions runs all of these on every pull request.
 - No personal data in this repo, ever: no names, usernames, league or sheet IDs, balances, scores or private links. The privacy scan enforces this with a hashed denylist.
 - Grades in the Cards tab are estimates, the Money tab is not financial advice, and research findings should be checked against their sources. Card names belong to their owners; Neuron shows no brand logos.
 - See [CONTRIBUTING.md](CONTRIBUTING.md) to build a new Dendrite.
+
+## Neuron starter (the full app)
+
+**Get it in two taps: [nmatotek.github.io/Neuron](https://nmatotek.github.io/Neuron/)**
+
+Want the whole thing? Attach [`releases/neuron-starter.skill`](releases/neuron-starter.skill) to a Claude chat and say **"set up Neuron"**. Claude publishes your own private copy with no data in it. The source is in [`neuron/`](neuron/), and [CHANGELOG.md](CHANGELOG.md) lists what's in each version.
+
+Maintainers: personal builds are cleaned with `python tools/sanitize_neuron.py <index.html> <neuron_ext.js> neuron/ --rules <private rules>` before every commit. The rules file is private and never committed. The script fails if any personal data is left.
