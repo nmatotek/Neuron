@@ -9,6 +9,8 @@ Exits non-zero if anything on the blocklist survives.
 """
 import json, re, sys, pathlib
 
+VERSION = "1.0"  # bump with each public release; matches the git tag vX.Y
+
 def replace_literal(src, name, new_literal):
     """Replace `const NAME=<literal>` with a new literal, by bracket matching."""
     key = f"const {name}="
@@ -78,6 +80,10 @@ def sanitize_index(s):
     s = s.replace("setup?'Set a PIN':'Enter your PIN'", "setup?'Set a PIN or password':'Enter your PIN or password'")
     s = s.replace("'Wrong PIN.'", "'That doesn’t match.'")
     s = s.replace("'PIN saved · unlocked'", "'Saved · unlocked'")
+    # label: public build, never the owner's
+    s = re.sub(r'id="appVer" title="[^"]*"( style="[^"]*")?>[^<]*</span>',
+               f'id="appVer" title="Public Neuron · no personal data" style="color:#7fd8ff;border-color:rgba(127,216,255,.55)">PUBLIC · v{VERSION}</span>', s, count=1)
+    s = s.replace("<title>Neuron · MINE (private)</title>", "<title>Neuron · Public</title>")
     s = s.replace("home:'USER'", "home:'NEURON'")
     s = s.replace('id="word">USER<', 'id="word">NEURON<')
     s = s.replace(", User</h1>", "</h1>")
@@ -97,7 +103,7 @@ def sanitize_ext(e):
     e = e.replace("Answer his question", "Answer their question")
     return e
 
-BLOCK = ["||0", "||0", "REDACTED", "Card2 card<", "+ Card2 ", "REDACTED", "REDACTED", "REDACTED", "REDACTED", "REDACTED", "User",
+BLOCK = ["MINE · v", "||0", "||0", "REDACTED", "Card2 card<", "+ Card2 ", "REDACTED", "REDACTED", "REDACTED", "REDACTED", "REDACTED", "User",
          "REDACTED", "REDACTED", "REDACTED", "REDACTED", "Portfolio Name\",\"Category\",\"Set\",\"Product Name\",\"Card Number\",\"Rarity\",\"Variance\",\"Grade\",\"Card Condition\",\"Average Cost Paid\",\"Quantity\",\"Market Price (As of 2026-11-13)\",\"Price Override\"],[\"Main"]
 
 def main():
