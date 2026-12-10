@@ -321,7 +321,7 @@ btn.addEventListener('click',e=>{e.stopPropagation();const on=!m.classList.conta
 m.addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;set(b.dataset.th);close();const t=document.getElementById('toast');if(t){t.textContent=b.querySelector('b').textContent+' view on';t.classList.add('on');clearTimeout(t._th);t._th=setTimeout(()=>t.classList.remove('on'),1600)}});
 document.addEventListener('click',e=>{if(!m.contains(e.target)&&!btn.contains(e.target))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()})})()</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>const SNAP={"coll": [["Portfolio Name", "Category", "Set", "Product Name", "Card Number", "Rarity", "Variance", "Grade", "Card Condition", "Average Cost Paid", "Quantity", "Market Price (As of 2026-11-13)", "Price Override"]], "plan": [["Month-by-Month Payoff"], [], ["Month", "Cards start", "Cards paid", "Cards end", "USAA start", "USAA paid", "USAA end", "Loan start", "Loan interest", "Loan paid", "Loan end", "Total debt end"]], "inputs": [], "cal": {"events": []}, "at": ""};</script>
+<script>const SNAP={"coll": [["Portfolio Name", "Category", "Set", "Product Name", "Card Number", "Rarity", "Variance", "Grade", "Card Condition", "Average Cost Paid", "Quantity", "Market Price (As of 2026-11-13)", "Price Override"]], "plan": [["Month-by-Month Payoff"], [], ["Month", "Cards start", "Cards paid", "Cards end", "Card2 start", "Card2 paid", "Card2 end", "Loan start", "Loan interest", "Loan paid", "Loan end", "Total debt end"]], "inputs": [], "cal": {"events": []}, "at": ""};</script>
 <script src="neuron_ext.js"></script>
 <script>{
 /* ---------- config ---------- */
@@ -383,25 +383,25 @@ function poke(){
 function moneyModel(){
   const rows=S.plan||[];const hi=rows.findIndex(r=>r&&r[0]==='Month');const h=rows[hi]||[];const c=k=>h.indexOf(k);
   const months=[];for(const r of rows.slice(hi+1)){if(!r||!r[0]||r[0]==='Total')break;const d=parseLabel(r[0]);if(!d)continue;
-    months.push({d,label:r[0],usaaStart:num(r[c('USAA start')]),usaaPaid:num(r[c('USAA paid')]),usaaEnd:num(r[c('USAA end')]),loanStart:num(r[c('Loan start')]),loanPaid:num(r[c('Loan paid')]),loanEnd:num(r[c('Loan end')]),cardsEnd:num(r[c('Cards end')]),totalEnd:num(r[c('Total debt end')])})}
+    months.push({d,label:r[0],card2Start:num(r[c('Card2 start')]),card2Paid:num(r[c('Card2 paid')]),card2End:num(r[c('Card2 end')]),loanStart:num(r[c('Loan start')]),loanPaid:num(r[c('Loan paid')]),loanEnd:num(r[c('Loan end')]),cardsEnd:num(r[c('Cards end')]),totalEnd:num(r[c('Total debt end')])})}
   const inp=k=>{const r=(S.inputs||[]).find(r=>r&&String(r[0]).startsWith(k));return r?r[1]:null};
-  const rate=(num(inp('Interest rate'))||0)/100,pay=num(inp('Regular monthly payment'))||0,usaaPay=num(inp('Monthly USAA payment'))||0;
+  const rate=(num(inp('Interest rate'))||0)/100,pay=num(inp('Regular monthly payment'))||0,card2Pay=num(inp('Monthly Card2 payment'))||0;
   const promo=parseLabel(inp('Promo ends')||'');
   const first=months[0];const cur=new Date(TODAY.getFullYear(),TODAY.getMonth(),1);
   // anchor: latest logged balance for the loan, else the plan's first month
   const bal=S.moneyLog.filter(e=>e.type==='balance'&&e.target==='loan').sort((a,b)=>a.date<b.date?1:-1)[0];
-  const ubal=S.moneyLog.filter(e=>e.type==='balance'&&e.target==='usaa').sort((a,b)=>a.date<b.date?1:-1)[0];
+  const ubal=S.moneyLog.filter(e=>e.type==='balance'&&e.target==='card2').sort((a,b)=>a.date<b.date?1:-1)[0];
   const extrasIn=(t,d)=>S.moneyLog.filter(e=>e.type==='payment'&&e.target===t&&e.date.slice(0,7)===ymd(d).slice(0,7)).reduce((a,e)=>a+num(e.amount),0);
   function walk(t,anchorDate,anchorBal,afterAnchorPaid){let B=anchorBal,d=anchorDate,interest=0;
-    while(d<cur){const nd=addM(d,1);if(t==='loan'){const i=B*rate/12;interest+=i;B=B+i-pay}else B=B-usaaPay;B-=extrasIn(t,d);if(B<0)B=0;d=nd}
+    while(d<cur){const nd=addM(d,1);if(t==='loan'){const i=B*rate/12;interest+=i;B=B+i-pay}else B=B-card2Pay;B-=extrasIn(t,d);if(B<0)B=0;d=nd}
     return{B:Math.max(0,B-extrasIn(t,cur)),interest}}
-  let loanNow=0,usaaNow=0,loanSrc='plan',usaaSrc='plan';
+  let loanNow=0,card2Now=0,loanSrc='plan',card2Src='plan';
   if(bal){const d=new Date(bal.date+'T12:00');loanNow=walk('loan',addM(new Date(d.getFullYear(),d.getMonth(),1),1),num(bal.amount)).B;loanSrc='logged '+bal.date}
   else if(first)loanNow=walk('loan',first.d,first.loanStart).B;
-  if(ubal){const d=new Date(ubal.date+'T12:00');usaaNow=walk('usaa',addM(new Date(d.getFullYear(),d.getMonth(),1),1),num(ubal.amount)).B;usaaSrc='logged '+ubal.date}
-  else if(first)usaaNow=walk('usaa',addM(first.d,1),first.usaaEnd).B;
+  if(ubal){const d=new Date(ubal.date+'T12:00');card2Now=walk('card2',addM(new Date(d.getFullYear(),d.getMonth(),1),1),num(ubal.amount)).B;card2Src='logged '+ubal.date}
+  else if(first)card2Now=walk('card2',addM(first.d,1),first.card2End).B;
   const extraLogged=S.moneyLog.filter(e=>e.type==='payment').reduce((a,e)=>a+num(e.amount),0);
-  return{months,rate,pay,usaaPay,promo,loanNow,usaaNow,debtNow:loanNow+usaaNow,loanSrc,usaaSrc,extraLogged,cur}}
+  return{months,rate,pay,card2Pay,promo,loanNow,card2Now,debtNow:loanNow+card2Now,loanSrc,card2Src,extraLogged,cur}}
 function payoff(B,rate,pay,extra,lump){B=Math.max(0,B-lump);let m=0,int=0;while(B>0.5&&m<600){const i=B*rate/12;int+=i;B=B+i-pay-extra;m++}return{m,int}}
 
 /* ---------- derive: time / projects / body ---------- */
@@ -640,7 +640,7 @@ $('orbHost').appendChild(orbWrap);initGL();
 
 /* ---------- pages ---------- */
 function pgHome(){const P=poke(),M=moneyModel(),E=events();const d0=new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate());const up=E.filter(e=>e.s>=d0);
-  const f=M.months[0],start=f?f.loanStart+f.usaaStart:M.debtNow,pct=start?Math.max(0,(start-M.debtNow)/start*100):0;
+  const f=M.months[0],start=f?f.loanStart+f.card2Start:M.debtNow,pct=start?Math.max(0,(start-M.debtNow)/start*100):0;
   const d14=Array.from({length:14},(_,i)=>{const d=new Date(TODAY);d.setDate(d.getDate()-13+i);const b=S.body.find(x=>x.date===ymd(d));return b&&b.sleepScore!=null?+b.sleepScore:null});
   const sl=d14.filter(x=>x!=null).slice(-7);const sAvg=sl.length?sl.reduce((a,b)=>a+b,0)/sl.length:null;
   const wk=Array.from({length:7},(_,i)=>{const d=new Date(d0);d.setDate(d.getDate()+i);return E.filter(e=>ymd(e.s)===ymd(d)).length});
@@ -731,8 +731,8 @@ function drawTree(){const el=$('tm');if(!el)return;const P=poke(),items=P.chars.
   const mx=items[0]?items[0].v:1;el.innerHTML=out.map(o=>`<button data-char="${esc(o.c.id)}" style="left:${o.x}px;top:${o.y}px;width:${o.w}px;height:${o.h}px;background:rgba(255,210,63,${(.3+.7*Math.sqrt(o.c.v/mx)).toFixed(2)})" aria-label="${esc(o.c.id)} ${money(o.c.v,0)}">${o.w>44&&o.h>28?`<b>${esc(o.c.id)}</b><br>${money(o.c.v,0)}`:''}</button>`).join('')}
 
 function pgMoney(){const M=moneyModel();const promoLeft=M.promo?mdiff(M.cur,M.promo):null;
-  return`<button class="btn a unlockHint" data-act="mUnlock" style="width:100%;margin:6px 0 4px;align-items:center;justify-content:center;gap:8px">🔒 Unlock to see your numbers</button><div class="kick">MONEY · CASH-FLOW SHEET</div><div class="hero"><div><div class="n">${cnt(M.debtNow,'money')}</div><span class="mute">left · loan ${money(M.loanNow,0)} + card ${money(M.usaaNow,0)}</span></div></div>
-  <div class="snap" style="margin-top:12px">${[['CARD 0%',promoLeft!=null&&promoLeft>0?promoLeft+' mo':'ended','promo left · '+money(M.usaaPay,0)+'/mo'],['LOAN PAYMENT','$'+M.pay,'per month'],['EXTRA LOGGED',money(M.extraLogged,0),S.moneyLog.filter(e=>e.type==='payment').length+' payments']].map(([l,v,s])=>`<div class="g stat"><div class="l"><span>${l}</span></div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('')}</div>
+  return`<button class="btn a unlockHint" data-act="mUnlock" style="width:100%;margin:6px 0 4px;align-items:center;justify-content:center;gap:8px">🔒 Unlock to see your numbers</button><div class="kick">MONEY · CASH-FLOW SHEET</div><div class="hero"><div><div class="n">${cnt(M.debtNow,'money')}</div><span class="mute">left · loan ${money(M.loanNow,0)} + card ${money(M.card2Now,0)}</span></div></div>
+  <div class="snap" style="margin-top:12px">${[['CARD 0%',promoLeft!=null&&promoLeft>0?promoLeft+' mo':'ended','promo left · '+money(M.card2Pay,0)+'/mo'],['LOAN PAYMENT','$'+M.pay,'per month'],['EXTRA LOGGED',money(M.extraLogged,0),S.moneyLog.filter(e=>e.type==='payment').length+' payments']].map(([l,v,s])=>`<div class="g stat"><div class="l"><span>${l}</span></div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('')}</div>
   ${acts([['mLog','Log money','payment or balance','+'],['mSim','What if','extra $ / slabs','⟳'],['mSell','Sell slabs','from Pokémon','▣'],['mSheet','Open Cash-Flow','Google Sheet','↗']])}
   <div class="sec"><span>TRAJECTORY</span><span class="mute">drag to read</span></div>
   <div class="g" style="padding:12px 12px 4px"><div class="chart" id="debtChart"><svg></svg><div class="tip"></div></div></div>
@@ -747,7 +747,7 @@ function updSim(){const M=moneyModel(),P=poke();const sl=P.slabs.filter(s=>S.sel
   if(!$('simDate'))return;$('simDate').textContent=monLabel(addM(M.cur,sim.m));$('exV').textContent=money(S.extra,0);$('slabLump').textContent=sl?'+ '+money(sl,0)+' from slabs':'';
   $('simSub').textContent=sim.m<base.m?`${base.m-sim.m} months sooner · ${money(base.int-sim.int,0)} less interest`:`At plan pace · ${money(base.int,0)} interest left`;drawDebt(sim)}
 function drawDebt(sim){const box=$('debtChart');if(!box)return;const s=box.querySelector('svg'),W=box.clientWidth,H=box.clientHeight;const M=moneyModel();if(!W)return;
-  const P=poke(),sl=P.slabs.filter(x=>S.sell.has(x.id)).reduce((a,x)=>a+x.v,0);const series=(extra,lump)=>{let B=M.loanNow-lump,U=M.usaaNow;const o=[];for(let m=0;m<=60;m++){o.push(Math.max(0,B)+Math.max(0,U));B=Math.max(0,B+B*M.rate/12-M.pay-extra);U=Math.max(0,U-M.usaaPay);if(B<=0&&U<=0&&m>2){o.push(0);break}}return o};
+  const P=poke(),sl=P.slabs.filter(x=>S.sell.has(x.id)).reduce((a,x)=>a+x.v,0);const series=(extra,lump)=>{let B=M.loanNow-lump,U=M.card2Now;const o=[];for(let m=0;m<=60;m++){o.push(Math.max(0,B)+Math.max(0,U));B=Math.max(0,B+B*M.rate/12-M.pay-extra);U=Math.max(0,U-M.card2Pay);if(B<=0&&U<=0&&m>2){o.push(0);break}}return o};
   const a=series(0,0),b=series(S.extra,S.lump+sl),n=Math.max(a.length,b.length),mx=Math.max(...a,1);const x=i=>14+i*(W-28)/(n-1),y=v=>H-22-v/mx*(H-40);
   const path=arr=>arr.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join('');
   s.innerHTML=`<defs><linearGradient id="dg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3fe0a5" stop-opacity=".35"/><stop offset="1" stop-color="#3fe0a5" stop-opacity="0"/></linearGradient></defs>
@@ -818,7 +818,7 @@ function fmtWhen(ts){return ts?new Date(ts).toLocaleString('en-US',{month:'short
 async function syncFB(){const st=$('fbStatus');if(st)st.textContent='Syncing with Sleeper…';
   try{const ur=await fetch('https://api.sleeper.app/v1/user/'+FB_USER).then(r=>r.json());if(!ur||!ur.user_id)throw new Error('Couldn’t find that Sleeper user');
     const yr=new Date().getFullYear();const leagues=await fetch(`https://api.sleeper.app/v1/user/${ur.user_id}/leagues/nfl/${yr}`).then(r=>r.json());
-    const lg=(leagues||[]).find(l=>/412 legends league/i.test(l.name))||(leagues||[]).find(l=>l.settings&&l.settings.type===0);
+    const lg=(leagues||[]).find(l=>l.settings&&l.settings.type===0);
     if(!lg)throw new Error('No redraft league found on that account');
     const[rosters,users,nflState]=await Promise.all([
       fetch(`https://api.sleeper.app/v1/league/${lg.league_id}/rosters`).then(r=>r.json()),
@@ -839,10 +839,10 @@ async function syncFB(){const st=$('fbStatus');if(st)st.textContent='Syncing wit
     toast('Synced with Sleeper')}
   catch(e){if(st)st.textContent="Couldn’t sync — "+(e&&e.message||'try again');toast('Sync failed')}}
 function fbHTML(){const fb=S.fantasyFB;
-  if(!fb)return`<div class="g" style="margin-top:14px"><b>Not synced yet</b><p class="note" style="margin-top:6px">Pull your 412 Legends League roster and standings straight from Sleeper — no login needed.</p>
+  if(!fb)return`<div class="g" style="margin-top:14px"><b>Not synced yet</b><p class="note" style="margin-top:6px">Pull your league roster and standings straight from Sleeper — no login needed.</p>
     <button class="btn a" id="fbSync" style="width:100%;margin-top:10px">Sync with Sleeper</button><p class="note" id="fbStatus" style="margin-top:8px"></p></div>`;
   const rowP=p=>`<div class="row"><span><b style="font-weight:600">${esc(p.name)}</b><br><span class="mute" style="font-size:12px">${esc(p.pos)}${p.team?' · '+esc(p.team):''}</span></span>${p.status?`<span class="tone y">${esc(p.status)}</span>`:''}</div>`;
-  return`<div class="hero"><div><div class="mute" style="font-size:12.5px">${esc(fb.leagueName||'412 Legends League')}</div><div style="font:800 26px/1.15 Sora">${fb.record.w}-${fb.record.l}${fb.rank?` · #${fb.rank} of ${fb.total}`:''}</div></div><button class="tagp" id="fbSync">resync</button></div>
+  return`<div class="hero"><div><div class="mute" style="font-size:12.5px">${esc(fb.leagueName||'Your league')}</div><div style="font:800 26px/1.15 Sora">${fb.record.w}-${fb.record.l}${fb.rank?` · #${fb.rank} of ${fb.total}`:''}</div></div><button class="tagp" id="fbSync">resync</button></div>
    <p class="note">Synced ${esc(fmtWhen(fb.updatedAt))}${fb.week?' · Week '+fb.week:''}</p><p class="note" id="fbStatus"></p>
    <div class="sec"><span>STARTERS</span></div><div class="g" style="padding:2px 16px">${(fb.starters||[]).map(rowP).join('')}</div>
    <div class="sec"><span>BENCH</span></div><div class="g" style="padding:2px 16px">${(fb.bench||[]).length?(fb.bench||[]).map(rowP).join(''):'<p class="note">Empty bench.</p>'}</div>
@@ -912,7 +912,7 @@ function quick(q){ACT[q]&&ACT[q]()}
 const later=f=>setTimeout(f,450);
 function moneySheet(){openSheet(`<h2 style="margin:0 0 4px;font:700 22px Sora">Log money</h2><p class="note">Card sales, extra payments, or a real balance from a statement.</p>
  <div class="seg" id="mType"><button type="button" data-t="payment" aria-pressed="true">Extra payment</button><button type="button" data-t="balance" aria-pressed="false">Actual balance</button></div>
- <div class="seg" id="mTarget" style="margin-top:8px"><button type="button" data-t="loan" aria-pressed="true">Clearview loan</button><button type="button" data-t="usaa" aria-pressed="false">Card</button></div>
+ <div class="seg" id="mTarget" style="margin-top:8px"><button type="button" data-t="loan" aria-pressed="true">Clearview loan</button><button type="button" data-t="card2" aria-pressed="false">Card</button></div>
  <form id="mForm"><div class="fld"><input id="mAmt" inputmode="decimal" placeholder="Amount $" required><input type="date" id="mDate" value="${TODAYK}"></div><div class="fld"><input id="mNote" placeholder="Note, e.g. sold Tauros slab"></div><button class="btn a" style="width:100%">Save</button></form>${dbHint()}`,
  B=>{let type='payment',target='loan';const seg=(id,set)=>B.querySelector('#'+id).onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.t);B.querySelectorAll('#'+id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
   seg('mType',v=>type=v);seg('mTarget',v=>target=v);
@@ -926,7 +926,7 @@ function openAsk(pre){openSheet(`<h2 style="margin:0 0 4px;font:700 22px Sora">A
  <form id="askForm" class="fld"><input id="askIn" placeholder="When am I debt-free if I sell 2 slabs?" required><button class="btn a">Ask</button></form>
  <div class="fld"><button class="tagp" type="button" id="pasteH" style="border-color:var(--body);color:var(--body)">⎘ Paste health update</button>${['How am I doing this week?','Which slabs should I sell first?','What did I say I’d do and haven’t?'].map(q=>`<button class="tagp" type="button" data-sq="${esc(q)}">${esc(q)}</button>`).join('')}</div><div class="answer" id="answer"></div>`,
  B=>{const run=async q=>{const A=B.querySelector('#answer');let sample=null;try{sample=await claude.use('sample')}catch{}if(!sample){A.textContent='Asking works on the published page in Claude.';return}
-  const P=poke(),M=moneyModel();const ctx={today:TODAYK,pokemon:{total:Math.round(P.total),top:P.chars.slice(0,10).map(c=>[c.id,Math.round(c.v)]),slabs:P.slabs.map(s=>[s.n,s.g,Math.round(s.v)])},money:{debtNow:Math.round(M.debtNow),loan:Math.round(M.loanNow),rate:M.rate,payment:M.pay,usaa:Math.round(M.usaaNow),usaaPromoEnds:M.promo&&monLabel(M.promo),extraLogged:M.extraLogged},week:events().map(e=>[e.t,e.s.toISOString()]),health:S.body.slice(-14),healthReport:S.health,projects:PROJECTS.map(p=>[p[1],projStatus(p[0])]),plans:S.plans.map(p=>[p.text,p.status])};
+  const P=poke(),M=moneyModel();const ctx={today:TODAYK,pokemon:{total:Math.round(P.total),top:P.chars.slice(0,10).map(c=>[c.id,Math.round(c.v)]),slabs:P.slabs.map(s=>[s.n,s.g,Math.round(s.v)])},money:{debtNow:Math.round(M.debtNow),loan:Math.round(M.loanNow),rate:M.rate,payment:M.pay,card2:Math.round(M.card2Now),card2PromoEnds:M.promo&&monLabel(M.promo),extraLogged:M.extraLogged},week:events().map(e=>[e.t,e.s.toISOString()]),health:S.body.slice(-14),healthReport:S.health,projects:PROJECTS.map(p=>[p[1],projStatus(p[0])]),plans:S.plans.map(p=>[p.text,p.status])};
   A.textContent='Thinking…';try{await sample(`You are the assistant inside the user's personal dashboard. Answer in 3-6 short lines, plain text, direct answer first. Use only this data and say when something is missing. Money answers are math, not financial advice.\nDATA: ${JSON.stringify(ctx)}\nQUESTION: ${q}`,{onText:o=>{A.textContent=o.text}})}catch(e){A.textContent=e&&e.code==='rate_limited'?'Too many questions at once. Try again in a moment.':'Couldn’t answer right now.'}};
   B.querySelector('#askForm').onsubmit=e=>{e.preventDefault();const q=B.querySelector('#askIn').value.trim();if(looksHealth(q)){closeSheet();importHealth(q);return}run(q)};B.querySelector('#pasteH').onclick=()=>pasteSheet();B.querySelectorAll('[data-sq]').forEach(b=>b.onclick=()=>{B.querySelector('#askIn').value=b.dataset.sq;run(b.dataset.sq)});if(pre){B.querySelector('#askIn').value=pre;run(pre)}})}
 $('askOpen').onclick=()=>openAsk();
