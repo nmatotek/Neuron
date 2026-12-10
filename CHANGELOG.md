@@ -16,4 +16,5 @@ The first full Neuron, with every feature and none of the owner's data. Built wi
 
 **Get it**
 - `neuron/`: the two files to publish as an artifact.
+- `editions/fantasy-pokemon/` and `releases/neuron-fantasy-pokemon.skill`: **Neuron · Fantasy + Pokémon**, with just those two pages. Built with `python tools/build_edition.py`.
 - `releases/neuron-starter.skill`: attach it to Claude and say "set up Neuron". Claude publishes your own private copy.
