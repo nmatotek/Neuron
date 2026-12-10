@@ -56,6 +56,22 @@ GitHub Actions runs all of these on every pull request.
 
 **Get it in two taps: [nmatotek.github.io/Neuron](https://nmatotek.github.io/Neuron/)**
 
-Want the whole thing? Attach [`releases/neuron-starter.skill`](releases/neuron-starter.skill) to a Claude chat and say **"set up Neuron"**. Claude publishes your own private copy with no data in it. The source is in [`neuron/`](neuron/), and [CHANGELOG.md](CHANGELOG.md) lists what's in each version.
+Pick a version, attach its file to a Claude chat, and say **"set up Neuron"**. Claude publishes your own private copy, with no data in it.
+
+| Version | What's in it | File |
+|---|---|---|
+| **Neuron** (full) | Home, Pokémon, Money, Time, Health, Projects, Research, Fantasy | [`neuron-starter.skill`](releases/neuron-starter.skill) |
+| **Neuron · Fantasy + Pokémon** | Home, Pokémon, Fantasy | [`neuron-fantasy-pokemon.skill`](releases/neuron-fantasy-pokemon.skill) |
+
+The source is in [`neuron/`](neuron/) and [`editions/fantasy-pokemon/`](editions/fantasy-pokemon/), and [CHANGELOG.md](CHANGELOG.md) lists what's in each version.
+
+### Your cards
+
+The Pokémon tab starts empty. Fill it any of three ways:
+- **Import your card list:** tap **⇪ Import your list** and choose a CSV, such as a Collectr export. You can also connect a Google Sheet.
+- **Add by hand:** tap **+ Add a card** and fill in the name, set, number, grade, quantity and value.
+- **Ask Claude:** in the same box, type something like *"Charizard ex 199/165 PSA 10, paid $250"*. Claude adds it for you.
+
+Cards you add are saved privately in your own Neuron and count toward your totals right away.
 
 Maintainers: personal builds are cleaned with `python tools/sanitize_neuron.py <index.html> <neuron_ext.js> neuron/ --rules <private rules>` before every commit. The rules file is private and never committed. The script fails if any personal data is left.
