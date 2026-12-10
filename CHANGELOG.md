@@ -2,6 +2,11 @@
 
 All notable changes to Neuron. Versions follow [SemVer](https://semver.org/); `-beta` means not yet called stable.
 
+## [Unreleased]
+
+### Fixed
+- Inspiration batch 001: fixed the broken gallery link, swapped real-looking league records and a personal project name for invented samples, renamed the Pokémon tab to Cards, and filled in the missing "What it does there" lines.
+
 ## [0.1.1-beta] - 2026-12-10
 
 ### Fixed
