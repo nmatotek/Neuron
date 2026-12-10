@@ -43,6 +43,7 @@ def main():
     # no money page: no money lock
     s = must_replace(s, "$('lockBtn').onclick=", "if(!EDITION.includes('money'))$('lockBtn').hidden=true;\n$('lockBtn').onclick=")
     s = re.sub(r"<title>[^<]*</title>", f"<title>{title}</title>", s, count=1)
+    s = re.sub(r'(id="appVer"[^>]*>)PUBLIC · (v[\d.]+)</span>', lambda m: m.group(1) + "PUBLIC · " + "+".join(x[0].upper() for x in reversed(pages[1:])) + " · " + m.group(2) + "</span>", s, count=1)
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(s, encoding="utf-8")
     shutil.copy(src / "neuron_ext.js", out / "neuron_ext.js")
