@@ -13,6 +13,8 @@ This is a separate folder from `advice/`. Advice is about **how** Neuron gets bu
 ## Each idea answers
 - **Borrowed from**: the app, game or artwork, with a link
 - **What it does there**: one or two lines
+- **Why it'd look cool**: the feeling it adds
+- **Live demo**: a working tile in that batch's gallery
 - **Neuron version**: what it becomes in Soma or a specific Dendrite
 - **Effort**: S (an evening), M (a weekend), L (bigger)
 - **Status**: Parked / Building / Shipped / Dropped

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neuron · Inspiration gallery</title>
+<style>
+:root{--bg:#0b0d12;--card:#141821;--line:#232a36;--ink:#e9edf3;--dim:#8a94a6;--acc:#7c9cff;--fx:#ff8a3d;--poke:#ffd23f;--money:#3ddc97;--res:#c77dff}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;padding:28px 16px 60px}
+header{max-width:1100px;margin:0 auto 24px}
+h1{font-size:26px;letter-spacing:-.02em}
+header p{color:var(--dim);max-width:640px;margin-top:6px}
+.grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.stage{height:230px;display:grid;place-items:center;position:relative;background:radial-gradient(120% 100% at 50% 0%,#1b2130,#10131a);overflow:hidden}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.num{font-size:12px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+h2{font-size:18px}
+.row{font-size:13.5px}
+.row b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:1px}
+.row a{color:var(--ink)}
+.tags{display:flex;gap:6px;margin-top:2px}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--dim)}
+.hint{position:absolute;bottom:8px;font-size:11px;color:var(--dim)}
+
+/* 1 holo */
+.holo{width:132px;height:184px;border-radius:10px;position:relative;transform-style:preserve-3d;transition:transform .15s;
+ background:linear-gradient(160deg,#2b3a67,#1a2240 55%,#3b2a55);box-shadow:0 10px 30px #0008;cursor:grab;touch-action:none}
+.holo .art{position:absolute;inset:14px 12px 62px;border-radius:6px;background:radial-gradient(circle at 50% 60%,#ffd23f,#ff8a3d 40%,#7a2d8f 75%)}
+.holo .txt{position:absolute;left:12px;right:12px;bottom:14px;font-size:10px;color:#cfd6ff}
+.holo .txt i{display:block;font-style:normal;font-weight:700;font-size:13px;color:#fff}
+.holo .foil,.holo .glare{position:absolute;inset:0;border-radius:10px;pointer-events:none}
+.holo .foil{mix-blend-mode:color-dodge;opacity:.55;
+ background:repeating-linear-gradient(115deg,#ff6b6b 0%,#ffd93d 6%,#6bff95 12%,#6bd5ff 18%,#c56bff 24%,#ff6b6b 30%);
+ background-size:300% 300%;background-position:var(--px,50%) var(--py,50%)}
+.holo .glare{background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),#fff9 0%,#fff0 45%);mix-blend-mode:overlay}
+.psa{position:absolute;top:-8px;right:-10px;background:#e33;color:#fff;font:700 10px/1 sans-serif;padding:5px 6px;border-radius:5px;transform:translateZ(30px)}
+
+/* 2 wrapped */
+.wrap{width:150px;height:200px;border-radius:16px;overflow:hidden;position:relative}
+.slide{position:absolute;inset:0;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;opacity:0;transition:opacity .6s}
+.slide.on{opacity:1}
+.slide small{font-size:11px;opacity:.85}.slide strong{font-size:38px;line-height:1;letter-spacing:-.03em}
+.bars{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:3px}
+.bars span{flex:1;height:2px;background:#fff4;border-radius:2px;overflow:hidden}
+.bars span i{display:block;height:100%;width:0;background:#fff}
+
+/* 3 verdict */
+.verdict{position:relative;width:150px;height:150px}
+.verdict svg{transform:rotate(-90deg)}
+.verdict .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.verdict .c strong{font-size:40px;display:block;line-height:1}.verdict .c span{font-size:12px;color:var(--money);letter-spacing:.1em}
+
+/* 4 so what */
+.sowhat{width:270px;text-align:left}
+.sowhat .line{font-size:14px;padding:10px 12px;border-left:3px solid var(--fx);background:#ff8a3d14;border-radius:0 8px 8px 0;min-height:64px}
+.sowhat .mini{display:flex;gap:6px;margin-top:10px}
+.sowhat .mini div{flex:1;background:#1c2230;border-radius:8px;padding:6px;font-size:10px;color:var(--dim)}
+.sowhat .mini b{display:block;color:var(--ink);font-size:15px}
+
+/* 5 firing */
+.fire{position:relative;width:250px;height:170px}
+.dot{position:absolute;border-radius:50%;transform:translate(-50%,-50%)}
+.dot.f{animation:fire 1.8s ease-out infinite}
+@keyframes fire{0%{box-shadow:0 0 0 0 var(--c)}70%{box-shadow:0 0 0 14px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.dot.cold{opacity:.25;filter:grayscale(1)}
+
+/* 6 synapse */
+#syn{width:270px;height:190px;cursor:pointer}
+
+/* 7 squares */
+.squares{display:grid;grid-template-rows:repeat(7,9px);grid-auto-flow:column;grid-auto-columns:9px;gap:3px}
+.squares i{border-radius:2px;background:#1f2533}
+
+/* 8 recap */
+.recap{display:flex;gap:8px;perspective:600px}
+.rc{width:84px;height:120px;border-radius:12px;padding:10px;font-size:11px;display:flex;flex-direction:column;justify-content:space-between;
+ transform:rotateY(90deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.rc.on{transform:none}.rc b{font-size:20px;line-height:1.1}
+
+/* 9 calm */
+.calm{position:relative;width:250px;height:180px}
+.calm .dot{transition:opacity .5s,transform .5s}
+.calm.on .dot.x{opacity:0;transform:translate(-50%,-50%) scale(.3)}
+.tog{position:absolute;top:10px;right:10px;font-size:11px;background:#1c2230;color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:4px 10px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1>Inspiration gallery · Batch 001</h1>
+  <p>Each tile is a quick, rough demo built from scratch: what the idea would feel like inside Neuron, where it came from, and why it would look good. Every idea is parked until you say "build inspo N".</p>
+</header>
+<main class="grid">
+
+<section class="tile">
+  <div class="stage" id="s1">
+    <div class="holo" id="holo"><div class="art"></div><div class="txt"><i>Charizard ex</i>Graded · Gem Mint</div><div class="foil"></div><div class="glare"></div><div class="psa">PSA 10</div></div>
+    <span class="hint">drag or hover over the card</span>
+  </div>
+  <div class="body">
+    <span class="num">Inspo 1</span><h2>Holo foil on cards</h2>
+    <div class="row"><b>Where it came from</b><a href="https://poke-holo.simey.me/" target="_blank" rel="noopener">Pokémon Cards CSS</a> by Simon Goellner. A web developer rebuilt the real foil of rare cards using only CSS layers and blend modes, and it went viral on CSS-Tricks.</div>
+    <div class="row"><b>Why it'd look cool</b>Your collection stops being a list and becomes something you want to touch. The rainbow foil and glare move with your finger or your phone's tilt, and the higher the grade, the stronger the shine.</div>
+    <div class="tags"><span class="tag">Pokémon</span><span class="tag">Effort M</span></div>
+  </div>
+</section>
+
+<section class="tile">
+  <div class="stage"><div class="wrap" id="wrap"><div class="bars"></div></div></div>
+  <div class="body">
+    <span class="num">Inspo 2</span><h2>Neuron Wrapped</h2>
+    <div class="row"><b>Where it came from</b>Spotify Wrapped: every December, millions of people share a swipeable story of their year in music, one huge number per screen.</div>
+    <div class="row"><b>Why it'd look cool</b>Big type and bold color blocks make your own year feel like a highlight reel. It's also the one Neuron feature people would screenshot and send to friends.</div>
+    <div class="tags"><span class="tag">Soma</span><span class="tag">Effort M</span></div>
+  </div>
+</section>
+
+<section class="tile">
+  <div class="stage"><div class="verdict"><svg width="150" height="150"><circle cx="75" cy="75" r="62" stroke="#1f2533" stroke-width="12" fill="none"/><circle id="ring" cx="75" cy="75" r="62" stroke="url(#g)" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="390" stroke-dashoffset="390" style="transition:stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1)"/><defs><linearGradient id="g"><stop offset="0" stop-color="#3ddc97"/><stop offset="1" stop-color="#7c9cff"/></linearGradient></defs></svg><div class="c"><div><strong id="vn">0</strong><span>CHARGED</span></div></div></div></div>
+  <div class="body">
+    <span class="num">Inspo 3</span><h2>One verdict at the top</h2>
+    <div class="row"><b>Where it came from</b>Oura's Readiness Score, which <a href="https://mobbin.com/blog/what-good-dashboard-design-looks-like" target="_blank" rel="noopener">Mobbin's study of 2,108 dashboards</a> calls out for condensing many metrics into one verdict.</div>
+    <div class="row"><b>Why it'd look cool</b>The core of the neuron gets a heartbeat: one glowing ring and one word as soon as you open it. The detail is still there, one tap away.</div>
+    <div class="tags"><span class="tag">Soma</span><span class="tag">Effort M</span></div>
+  </div>
+</section>
+
+<section class="tile">
+  <div class="stage"><div class="sowhat"><div class="line" id="sw"></div><div class="mini"><div><b>22–4</b>record</div><div><b>#1</b>seed</div><div><b>Wk 15</b>playoffs</div></div></div></div>
+  <div class="body">
+    <span class="num">Inspo 4</span><h2>"So what" line on every tab</h2>
+    <div class="row"><b>Where it came from</b>Amplitude, Linktree and Fey put one plain sentence above the chart that says what changed, before you read any numbers.</div>
+    <div class="row"><b>Why it'd look cool</b>It feels like the app is talking to you, not just reporting. A typewriter line in the tab's color reads like a coach's note.</div>
+    <div class="tags"><span class="tag">Every Dendrite</span><span class="tag">Effort S</span></div>
+  </div>
+</section>
+
+<section class="tile">
+  <div class="stage"><div class="fire" id="fire"></div></div>
+  <div class="body">
+    <span class="num">Inspo 5</span><h2>Firing streaks</h2>
+    <div class="row"><b>Where it came from</b>Apple Fitness rings and Duolingo streaks gave people a word ("close my rings") and a small fear of breaking the chain.</div>
+    <div class="row"><b>Why it'd look cool</b>It fits the name: neurons <em>fire</em>. Areas you've touched pulse with light, and ones you've neglected go grey and quiet. One glance shows where your attention has been.</div>
+    <div class="tags"><span class="tag">Soma</span><span class="tag">Effort S</span></div>
+  </div>
+</section>
+
+<section class="tile">
+  <div class="stage"><canvas id="syn" width="540" height="380"></canvas><span class="hint">tap a dot</span></div>
+  <div class="body">
+    <span class="num">Inspo 6</span><h2>Synapse lines between dots</h2>
+    <div class="row"><b>Where it came from</b><a href="https://obsidian.md/help/plugins/graph" target="_blank" rel="noopener">Obsidian's graph view</a>: notes drawn as a living web, connected by force physics, with a "local graph" when you focus on one.</div>
+    <div class="row"><b>Why it'd look cool</b>It makes Neuron an actual neural network. Tap the song-mashup idea and its research, its TikTok and its project light up together, while everything else dims.</div>
+    <div class="tags"><span class="tag">Soma</span><span class="tag">Effort M</span></div>
+  </div>
+</section>
+
+<section class="tile">
+  <div class="stage"><div class="squares" id="sq"></div></div>
+  <div class="body">
+    <span class="num">Inspo 7</span><h2>Year in squares</h2>
+    <div class="row"><b>Where it came from</b>GitHub's contribution graph, the green grid every developer knows, plus Front's busy-hours heatmap.</div>
+    <div class="row"><b>Why it'd look cool</b>A whole year fits in one glance, and it looks like a piece of pixel art made of your own habits. Each Dendrite gets its own color.</div>
+    <div class="tags"><span class="tag">Every Dendrite</span><span class="tag">Effort S</span></div>
+  </div>
+</section>
+
+<section class="tile">
+  <div class="stage"><div class="recap" id="recap">
+    <div class="rc" style="background:#ff8a3d"><small>RESULT</small><b>W<br>132–98</b><small>Week 14</small></div>
+    <div class="rc" style="background:#7c9cff"><small>MVP</small><b>31.4</b><small>your RB1</small></div>
+    <div class="rc" style="background:#3ddc97;color:#06281a"><small>LESSON</small><b>Flex</b><small>bench &lt; started</small></div>
+  </div></div>
+  <div class="body">
+    <span class="num">Inspo 8</span><h2>Weekly recap</h2>
+    <div class="row"><b>Where it came from</b>Runna's post-run recap shows a few cards after every run: how it went, what improved, and one tip.</div>
+    <div class="row"><b>Why it'd look cool</b>Cards that flip in one after another feel like a reward for checking in. Three cards, ten seconds, done.</div>
+    <div class="tags"><span class="tag">Fantasy</span><span class="tag">Effort S</span></div>
+  </div>
+</section>
+
+<section class="tile">
+  <div class="stage"><div class="calm" id="calm"><button class="tog" id="calmBtn">Calm mode: off</button></div></div>
+  <div class="body">
+    <span class="num">Inspo 9</span><h2>Calm mode</h2>
+    <div class="row"><b>Where it came from</b>Plausible (five stats and a chart) and Revolut (balance and three buttons) are praised for everything they leave out.</div>
+    <div class="row"><b>Why it'd look cool</b>The clutter melts away and only your top three light up. It's a good default for your friend's edition, so first-timers aren't overwhelmed.</div>
+    <div class="tags"><span class="tag">Soma</span><span class="tag">Effort S</span></div>
+  </div>
+</section>
+
+</main>
+<script>
+(()=>{
+const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// 1 holo
+const h=document.getElementById('holo'),s1=document.getElementById('s1');
+function tilt(x,y){const r=h.getBoundingClientRect();const px=Math.min(1,Math.max(0,(x-r.left)/r.width)),py=Math.min(1,Math.max(0,(y-r.top)/r.height));
+ h.style.transform=`rotateY(${(px-.5)*30}deg) rotateX(${(.5-py)*30}deg)`;h.style.setProperty('--gx',px*100+'%');h.style.setProperty('--gy',py*100+'%');
+ h.style.setProperty('--px',px*100+'%');h.style.setProperty('--py',py*100+'%');}
+s1.addEventListener('pointermove',e=>tilt(e.clientX,e.clientY));
+s1.addEventListener('pointerleave',()=>{h.style.transform='';});
+// 2 wrapped
+const W=[['#c77dff','Research topics opened','47'],['#ffd23f','Cards graded','128'],['#ff8a3d','Best fantasy week','164.2'],['#3ddc97','Projects shipped','6']];
+const wrap=document.getElementById('wrap'),bars=wrap.querySelector('.bars');
+W.forEach(([c,l,n],i)=>{const d=document.createElement('div');d.className='slide';d.style.background=c;d.style.color='#111';d.innerHTML=`<small>Your 2026</small><strong>${n}</strong><small>${l}</small>`;wrap.appendChild(d);bars.insertAdjacentHTML('beforeend','<span><i></i></span>');});
+const sl=wrap.querySelectorAll('.slide'),bi=bars.querySelectorAll('i');let wi=0;
+function wshow(){sl.forEach((s,i)=>s.classList.toggle('on',i===wi));bi.forEach((b,i)=>{b.style.transition='none';b.style.width=i<wi?'100%':'0';});
+ requestAnimationFrame(()=>{bi[wi].style.transition=R?'none':'width 2.4s linear';bi[wi].style.width='100%';});}
+wshow();setInterval(()=>{wi=(wi+1)%W.length;wshow();},2600);
+// 3 verdict
+const ring=document.getElementById('ring'),vn=document.getElementById('vn');const V=82;
+setTimeout(()=>{ring.style.strokeDashoffset=390*(1-V/100);let k=0;const t=setInterval(()=>{k+=2;vn.textContent=Math.min(k,V);if(k>=V)clearInterval(t);},35);},300);
+// 4 so what
+const lines=['22–4, #1 seed. Playoffs start Week 15. Your flex is the weak spot.','Dynasty: 15–11, #4. One win clinches a bye.'];let li=0;const sw=document.getElementById('sw');
+function type(){const t=lines[li];let i=0;sw.textContent='';const iv=setInterval(()=>{sw.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(iv);setTimeout(()=>{li=(li+1)%lines.length;type();},2600);}},R?0:28);}type();
+// 5 firing + 9 calm share dot layouts
+const C={fx:'#ff8a3d',poke:'#ffd23f',money:'#3ddc97',res:'#c77dff',acc:'#7c9cff'};
+const D=[[50,50,26,'acc',1],[22,30,16,'fx',1],[78,28,14,'poke',1],[80,72,12,'money',0],[24,74,12,'res',1],[50,14,9,'poke',0],[50,88,9,'fx',0],[10,52,8,'res',0],[90,50,8,'money',1]];
+function dots(el,cls){D.forEach(([x,y,r,c,f],i)=>{const d=document.createElement('div');d.className='dot '+cls(i,f);d.style.cssText=`left:${x}%;top:${y}%;width:${r*2}px;height:${r*2}px;background:${C[c]};--c:${C[c]}aa;animation-delay:${i*.23}s`;el.appendChild(d);});}
+dots(document.getElementById('fire'),(i,f)=>f?(R?'':'f'):'cold');
+const calm=document.getElementById('calm');dots(calm,(i)=>i<3?'':'x');
+document.getElementById('calmBtn').onclick=e=>{calm.classList.toggle('on');e.target.textContent='Calm mode: '+(calm.classList.contains('on')?'on':'off');};
+// 6 synapse
+const cv=document.getElementById('syn'),g=cv.getContext('2d');
+const N=[{x:270,y:190,r:18,c:C.acc,l:'Soma'},{x:110,y:90,r:12,c:C.res,l:'Mashup research'},{x:420,y:80,r:12,c:C.fx,l:'Mashup project'},{x:130,y:300,r:11,c:C.poke,l:'TikTok'},{x:430,y:300,r:10,c:C.money,l:'Budget'},{x:270,y:60,r:9,c:C.res,l:'DORA'},{x:60,y:200,r:8,c:C.poke,l:'Grader'},{x:480,y:190,r:8,c:C.fx,l:'Sleeper'}];
+const E=[[0,1],[0,2],[1,2],[1,3],[2,3],[0,4],[0,5],[5,1],[0,6],[0,7],[7,2]];let sel=1,t0=0;
+function draw(ts){g.clearRect(0,0,540,380);N.forEach((n,i)=>{n.dx=Math.sin(ts/900+i)*3;n.dy=Math.cos(ts/1100+i*2)*3;});
+ const hot=new Set([sel]);E.forEach(([a,b])=>{if(a===sel)hot.add(b);if(b===sel)hot.add(a);});
+ E.forEach(([a,b])=>{const on=a===sel||b===sel;const A=N[a],B=N[b];g.strokeStyle=on?'#ffffffcc':'#ffffff1a';g.lineWidth=on?2:1;g.beginPath();g.moveTo(A.x+A.dx,A.y+A.dy);g.lineTo(B.x+B.dx,B.y+B.dy);g.stroke();
+  if(on&&!R){const p=((ts-t0)/1200)%1;g.fillStyle='#fff';g.beginPath();g.arc(A.x+A.dx+(B.x-A.x)*p,A.y+A.dy+(B.y-A.y)*p,2.5,0,7);g.fill();}});
+ N.forEach((n,i)=>{g.globalAlpha=hot.has(i)?1:.25;g.fillStyle=n.c;g.beginPath();g.arc(n.x+n.dx,n.y+n.dy,n.r,0,7);g.fill();
+  if(hot.has(i)){g.fillStyle='#e9edf3';g.font='20px system-ui';g.textAlign='center';g.fillText(n.l,n.x+n.dx,n.y+n.dy+n.r+22);}g.globalAlpha=1;});
+ requestAnimationFrame(draw);}
+requestAnimationFrame(draw);
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*540/r.width,y=(e.clientY-r.top)*380/r.height;
+ let best=-1,bd=1e9;N.forEach((n,i)=>{const d=(n.x-x)**2+(n.y-y)**2;if(d<bd){bd=d;best=i;}});if(bd<2500){sel=best;t0=performance.now();}});
+// 7 squares
+const sq=document.getElementById('sq');const lv=['#1f2533','#4a2a14','#8a4618','#d46a22','#ff8a3d'];
+for(let i=0;i<7*24;i++){const el=document.createElement('i');const w=Math.floor(i/7);const v=Math.random()<.25?0:Math.min(4,Math.floor(Math.random()*3+(w%6>2?2:0)));
+ el.style.background=lv[0];sq.appendChild(el);setTimeout(()=>{el.style.transition='background .4s';el.style.background=lv[v];},R?0:w*60);}
+// 8 recap
+const rc=document.querySelectorAll('.rc');function flip(){rc.forEach(c=>c.classList.remove('on'));rc.forEach((c,i)=>setTimeout(()=>c.classList.add('on'),300+i*350));}
+flip();setInterval(flip,5000);
+})();
+</script>
+</body>
+</html>
