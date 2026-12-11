@@ -7,7 +7,8 @@ permissions:
   contents: read
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    # Playwright 1.49 installs WebKit's system libraries for Ubuntu 24.04, not newer releases.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -30,10 +31,35 @@ jobs:
           python3 tools/sleeper_sync_patch.py neuron/index.html neuron/neuron_ext.js
           git diff --exit-code -- neuron/ || (echo "neuron/ is missing the Sleeper sync patch: run tools/sleeper_sync_patch.py" && exit 1)
           node --test tests/v1_sleeper.test.mjs
-      - name: Install Chromium for the layout check
-        run: npx playwright install --with-deps chromium
-      - name: Layout at phone and desktop width
-        run: npx playwright test
+      - name: Web copy for GitHub Pages (docs/beta) is current and syncs Sleeper with no sign-in
+        run: |
+          python3 tools/build_web.py
+          git diff --exit-code -- docs/beta || (echo "docs/beta is out of date: run tools/build_web.py" && exit 1)
+          node --test tests/web_sleeper.test.mjs
+      - name: Sleeper lets a github.io page call it (live check, no username sent)
+        run: |
+          for i in 1 2 3; do
+            h=$(curl -s -D - -o /dev/null -H "Origin: https://nmatotek.github.io" https://api.sleeper.app/v1/state/nfl | tr -d '\r' | grep -i '^access-control-allow-origin:' || true)
+            echo "attempt $i: ${h:-no CORS header}"
+            case "$h" in *'*'*|*nmatotek.github.io*) exit 0;; esac
+            sleep 5
+          done
+          echo "Sleeper did not allow calls from nmatotek.github.io, so the web copy could not sync" && exit 1
+      - name: Sleeper's real data still has the shape the web copy reads (live, no one's username)
+        run: LIVE_SLEEPER=1 node --test tests/live_sleeper.test.mjs
+      - name: Install Chromium and WebKit (Safari's engine)
+        run: npx playwright install --with-deps chromium webkit
+      - name: Layout at phone and desktop width; web copy in Chromium and as an iPhone (live Sleeper included)
+        run: LIVE_SLEEPER=1 npx playwright test
+      - name: Real leagues, synced in Chromium and as an iPhone (prints counts only)
+        env:
+          SLEEPER_USERNAME: ${{ secrets.SLEEPER_USERNAME }}
+          LIVE_SLEEPER: '1'
+          REAL_LEAGUES: '1'
+          PW_OUT: ${{ runner.temp }}/pw-private
+        run: |
+          node --test tests/live_sleeper.test.mjs
+          npx playwright test -g "real leagues" --reporter=line
       - name: Keep screenshots and built pages
         if: always()
         uses: actions/upload-artifact@v4
