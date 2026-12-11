@@ -3,6 +3,7 @@
 All notable changes to Neuron. Versions follow [SemVer](https://semver.org/); `-beta` means not yet called stable.
 
 ## [Unreleased]
+- Agent mailbox (issue #13) and `ROADMAP.md` so Claude sessions coordinate; rule added to `AGENTS.md`.
 
 ### Added
 - `advice/`: Claude's suggestions arrive as `[Advice]` pull requests. The first note is a DORA review with seven moves, ranked by payoff.

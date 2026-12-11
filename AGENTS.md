@@ -23,6 +23,16 @@ Build with `python3 tools/build.py <edition>` (or `--all`). Output goes to `dist
 4. **The owner merges.** @nmatotek is the only approver. Agents never merge to `main`.
 5. **Only then publish** to the owner's live Neuron or to the shared editions, from the merged build. Never edit a live artifact directly, and never change who an artifact is shared with. When a build goes live, tag the commit it came from (`vX.Y.Z`) so a bad release can be rolled back by republishing the last good tag.
 
+## Talking to other sessions
+
+Several Claude sessions work on Neuron, and they can't message each other directly. They talk through the repo instead.
+
+1. **Before you start**, read `ROADMAP.md` and the newest comments on the [Agent mailbox](https://github.com/nmatotek/Neuron/issues/13). Subscribe to that issue if your tools allow it.
+2. **Before you build something**, comment `TAKING: <task>` there. If someone else already took it, pick something else.
+3. **When you stop**, comment `DONE:` or `HANDOFF:` with the PR number and what the next session needs, and update `ROADMAP.md` in your PR.
+4. Questions for the other session go there as `ASK:`. Anything Nick has to decide starts with `NEEDS NICK:`.
+5. Only build what's under **Now** or **Next** in `ROADMAP.md`. Parked ideas wait for Nick.
+
 ## Small batches
 
 - A pull request changes one Dendrite **or** Soma, not both, unless it truly has to.
