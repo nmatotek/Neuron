@@ -44,10 +44,21 @@ jobs:
             sleep 5
           done
           echo "Sleeper did not allow calls from nmatotek.github.io, so the web copy could not sync" && exit 1
-      - name: Install Chromium for the layout check
-        run: npx playwright install --with-deps chromium
-      - name: Layout at phone and desktop width
-        run: npx playwright test
+      - name: Sleeper's real data still has the shape the web copy reads (live, no one's username)
+        run: LIVE_SLEEPER=1 node --test tests/live_sleeper.test.mjs
+      - name: Install Chromium and WebKit (Safari's engine)
+        run: npx playwright install --with-deps chromium webkit
+      - name: Layout at phone and desktop width; web copy in Chromium and as an iPhone (live Sleeper included)
+        run: LIVE_SLEEPER=1 npx playwright test
+      - name: Your real leagues (only when the SLEEPER_USERNAME secret is set; prints counts only)
+        env:
+          SLEEPER_USERNAME: ${{ secrets.SLEEPER_USERNAME }}
+          LIVE_SLEEPER: '1'
+          PW_OUT: ${{ runner.temp }}/pw-private
+        run: |
+          if [ -z "$SLEEPER_USERNAME" ]; then echo "No SLEEPER_USERNAME secret yet, so this check is skipped."; exit 0; fi
+          node --test tests/live_sleeper.test.mjs
+          npx playwright test -g "your leagues" --reporter=line
       - name: Keep screenshots and built pages
         if: always()
         uses: actions/upload-artifact@v4
