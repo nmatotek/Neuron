@@ -168,6 +168,25 @@ test('full: refresh reads Google Calendar through the person’s connector', asy
   noErrors(p); p.close();
 });
 
+test('fantasy: after the username, Sync with Sleeper is one tap that opens Claude with the request', async () => {
+  const c = fakeClaude();
+  const p = await open('neuron-fantasy-live.html', { claude: c });
+  await p.wizard('Jo');
+  await p.go('fantasy');
+  assert.equal(p.$('[data-fx-ask]'), null, 'no Sync link before a username');
+  p.$('#fxUser').value = 'jo_test';
+  p.$('#fxForm').dispatchEvent(new p.w.Event('submit', { cancelable: true }));
+  await tick(40);
+  const a = p.$('[data-fx-ask]');
+  assert.ok(a, 'Sync with Sleeper link shown');
+  assert.equal(a.tagName, 'A', 'a plain link, which Claude pages allow');
+  assert.match(a.href, /^https:\/\/claude\.ai\/new\?q=/);
+  const q = decodeURIComponent(a.href.split('q=')[1]);
+  assert.match(q, /username is jo_test/);
+  assert.match(q, /sync\/fantasy/);
+  noErrors(p); p.close();
+});
+
 test('fantasy: data Claude saves to sync/fantasy shows up', async () => {
   const db = fakeDb();
   const p0 = await open('neuron-fantasy-live.html', { claude: fakeClaude({ db }) });

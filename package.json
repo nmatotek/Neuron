@@ -7,7 +7,7 @@
   "scripts": {
     "build": "python3 tools/build.py --all",
     "privacy": "python3 tools/privacy_scan.py",
-    "test": "node --test tests/smoke.test.mjs",
+    "test": "node --test tests/smoke.test.mjs tests/v1_sleeper.test.mjs",
     "test:layout": "playwright test tests/layout.spec.mjs",
     "check": "npm run build && npm run privacy && npm test"
   },

@@ -54,6 +54,7 @@ def sanitize_index(s):
     s = re.sub(r"const TRACKER='[^']*'", "const TRACKER=''", s)
     s = re.sub(r"CASH='[^']*'", "CASH=''", s)
     s = re.sub(r"const FB_USER='[^']*'", "const FB_USER=''", s)
+    s = re.sub(r"const SELF_URL='[^']*'", "const SELF_URL=''", s)
     s = replace_literal(s, "PROJECTS", "[\n   ['example','Your first project','what it is · next step','active']\n]")
     # starter: no lock until the person makes one (PIN or password), then it works as before
     s = s.replace("function veil(on){document.body.classList.toggle('veil',on);",
@@ -93,6 +94,11 @@ def main():
     rules = json.load(open(a.rules, encoding="utf-8"))
     i = sanitize_index(open(a.index, encoding="utf-8").read())
     e = sanitize_ext(open(a.ext, encoding="utf-8").read())
+    # working Sleeper sync (pages can't call Sleeper themselves); see tools/sleeper_sync_patch.py
+    sys.path.insert(0, str(ROOT / "tools"))
+    import sleeper_sync_patch
+    i = sleeper_sync_patch.patch_index(i)
+    e = sleeper_sync_patch.patch_ext(e)
     for where, old, new in rules["replace"]:
         if where == "index": i = i.replace(old, new)
         else: e = e.replace(old, new)

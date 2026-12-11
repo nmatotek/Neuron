@@ -576,7 +576,7 @@ function bindFantasy(R){R.querySelectorAll('[data-fxl]').forEach(b=>b.onclick=()
  const link=(a,u)=>{const b=q(a);if(!b)return;const x=document.createElement('a');x.className=b.className;x.innerHTML=b.innerHTML;x.href=u;x.target='_blank';x.rel='noopener';x.style.cssText=b.style.cssText+';color:inherit;text-decoration:none';b.replaceWith(x)};
  link('fxChat',fxChat(l,d));link('fxOpen','https://sleeper.com/leagues/'+l.id);
  R.querySelectorAll('[data-fxm]').forEach(b=>b.onclick=()=>{const[a,c]=b.dataset.fxm.split('-').map(Number);fxSheet(l,d,a,c)});
- wire('fxRef',()=>toast('Say “refresh Sleeper” to Claude in chat'));wire('fxHive',()=>{if(window.__NXhive)window.__NXhive('fantasy')})}
+ wire('fxRef',()=>typeof fbSheet==='function'?fbSheet():toast('Say “refresh Sleeper” to Claude in chat'));wire('fxHive',()=>{if(window.__NXhive)window.__NXhive('fantasy')})}
 window.__NXF=()=>{const d=S.fx;if(!d||!d.leagues)return[];const seen=new Map();d.leagues.forEach(l=>{l.starters.forEach(p=>{if(!seen.has(p.n))seen.set(p.n,{w:3,lit:true,label:p.n+' · '+p.pos})});[...l.bench,...l.ir].forEach(p=>{if(!seen.has(p.n))seen.set(p.n,{w:1.5,lit:false,label:p.n+' · '+p.pos})})});return[...seen.values()]};
 try{const v=localStorage.getItem('neuron-fxl');if(v!=null)S.fxL=+v}catch{}
 

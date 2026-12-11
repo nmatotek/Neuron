@@ -25,6 +25,11 @@ jobs:
         run: python3 tools/privacy_scan.py
       - name: Smoke tests (first run, empty states, sample data, private storage, PIN, refresh)
         run: node --test tests/smoke.test.mjs
+      - name: Sleeper sync on the v1.0 public pages (no direct calls, username, one-tap sync, paste)
+        run: |
+          python3 tools/sleeper_sync_patch.py neuron/index.html neuron/neuron_ext.js
+          git diff --exit-code -- neuron/ || (echo "neuron/ is missing the Sleeper sync patch: run tools/sleeper_sync_patch.py" && exit 1)
+          node --test tests/v1_sleeper.test.mjs
       - name: Install Chromium for the layout check
         run: npx playwright install --with-deps chromium
       - name: Layout at phone and desktop width
