@@ -44,19 +44,23 @@ test('unknown username: Sleeper answers with nothing and the sync says so', { sk
   await assert.rejects(ctx.sleeperPull(nobody, { get }), /No Sleeper user named/);
 });
 
-// Your real leagues (CI only, when the repo has a SLEEPER_USERNAME secret). The username lives in
-// GitHub's secret store, never in the repo. The repo and its CI logs are public, so this test prints
-// only counts and pass/fail: no names, no data, no assertion that could print a value.
-const REAL = LIVE && process.env.SLEEPER_USERNAME;
+// Real leagues (CI only, REAL_LEAGUES=1): the owner's own when the repo has a SLEEPER_USERNAME
+// secret, otherwise a public account found by tests/live_seed.mjs. The repo and its CI logs are
+// public, so this test prints only counts and pass/fail: no usernames, names or data, and no
+// assertion that could print a value.
+const REAL = LIVE && process.env.REAL_LEAGUES === '1';
 const check = (ok, what) => { if (!ok) throw new Error(what); };
 
-test('your leagues: the web copy pulls every league, matching sleeper_pull.py', { skip: !REAL, timeout: 120000 }, async () => {
+test('real leagues: the web copy pulls every league, matching sleeper_pull.py', { skip: !REAL, timeout: 180000 }, async () => {
   const { execFileSync } = await import('node:child_process');
   const { mkdtempSync, rmSync } = await import('node:fs');
   const os = await import('node:os');
+  const { findRealUser } = await import('./live_seed.mjs');
+  const who = await findRealUser(get).catch(() => null);
+  check(who, 'could not find a Sleeper account with leagues this season');
   let js;
-  try { js = JSON.parse(JSON.stringify(await ctx.sleeperPull(process.env.SLEEPER_USERNAME, { get }))); }
-  catch { throw new Error('the web pull failed for your username'); }
+  try { js = JSON.parse(JSON.stringify(await ctx.sleeperPull(who.username, { get }))); }
+  catch { throw new Error('the web pull failed'); }
   check(js.leagues.length > 0, 'no leagues came back');
   for (const [i, L] of js.leagues.entries()) {
     const n = `league ${i + 1}`;
@@ -65,14 +69,15 @@ test('your leagues: the web copy pulls every league, matching sleeper_pull.py', 
     check(Array.isArray(L.starters) && L.starters.length === L.slots.length, `${n}: starters don't match slots`);
     check(L.starters.every(p => p.n && p.pos), `${n}: a starter has no name or position`);
     check(Array.isArray(L.standings) && L.standings.length === L.teams, `${n}: standings don't list every team`);
-    check(L.me >= 1 && L.me <= L.teams, `${n}: your team's place is missing`);
+    check(L.me >= 1 && L.me <= L.teams, `${n}: the team's place is missing`);
   }
   const sig = d => d.leagues.map(L => [L.id, L.teams, L.type, L.slots.join(), L.starters.map(p => p.id).join(), L.standings.length].join('|')).sort().join('\n');
   const dir = mkdtempSync(path.join(os.tmpdir(), 'neuron-live-'));
   try {
-    execFileSync('python3', ['-I', path.join(ROOT, 'synapses/sleeper/sleeper_pull.py'), process.env.SLEEPER_USERNAME, '--week', String(js.week), '--out', path.join(dir, 'out.json')], { stdio: 'ignore' });
+    try { execFileSync('python3', ['-I', path.join(ROOT, 'synapses/sleeper/sleeper_pull.py'), who.username, '--week', String(js.week), '--out', path.join(dir, 'out.json')], { stdio: 'ignore' }); }
+    catch { throw new Error('sleeper_pull.py failed'); }
     const py = JSON.parse(readFileSync(path.join(dir, 'out.json'), 'utf8'));
-    check(sig(py) === sig(js), 'the web pull and sleeper_pull.py disagree on your leagues');
+    check(sig(py) === sig(js), 'the web pull and sleeper_pull.py disagree');
   } finally { rmSync(dir, { recursive: true, force: true }); }
-  console.log(`# your leagues: ${js.leagues.length} pulled, week ${js.week}, all checks passed`);
+  console.log(`# real leagues (${who.source}): ${js.leagues.length} pulled, week ${js.week}, matches sleeper_pull.py`);
 });

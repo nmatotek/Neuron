@@ -50,15 +50,15 @@ jobs:
         run: npx playwright install --with-deps chromium webkit
       - name: Layout at phone and desktop width; web copy in Chromium and as an iPhone (live Sleeper included)
         run: LIVE_SLEEPER=1 npx playwright test
-      - name: Your real leagues (only when the SLEEPER_USERNAME secret is set; prints counts only)
+      - name: Real leagues, synced in Chromium and as an iPhone (prints counts only)
         env:
           SLEEPER_USERNAME: ${{ secrets.SLEEPER_USERNAME }}
           LIVE_SLEEPER: '1'
+          REAL_LEAGUES: '1'
           PW_OUT: ${{ runner.temp }}/pw-private
         run: |
-          if [ -z "$SLEEPER_USERNAME" ]; then echo "No SLEEPER_USERNAME secret yet, so this check is skipped."; exit 0; fi
           node --test tests/live_sleeper.test.mjs
-          npx playwright test -g "your leagues" --reporter=line
+          npx playwright test -g "real leagues" --reporter=line
       - name: Keep screenshots and built pages
         if: always()
         uses: actions/upload-artifact@v4

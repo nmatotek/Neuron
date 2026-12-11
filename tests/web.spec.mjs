@@ -81,31 +81,36 @@ test('live: the page reaches the real Sleeper from its github.io address', async
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
-// 3. Your real leagues, in the browser (CI only, when the repo has a SLEEPER_USERNAME secret). Runs in
-// its own CI step with its output kept off the uploaded results, takes no screenshots, and never
-// passes the username or page text to anything Playwright logs: failures say only what broke.
-test('your leagues: real sync in the browser shows every league and keeps it after a reload', async ({ page }) => {
-  const user = process.env.SLEEPER_USERNAME;
-  test.skip(process.env.LIVE_SLEEPER !== '1' || !user, 'needs the SLEEPER_USERNAME secret');
+// 3. Real leagues in the browser (CI only, REAL_LEAGUES=1): the owner's own with the SLEEPER_USERNAME
+// secret, otherwise a public account (tests/live_seed.mjs). Runs in its own CI step with its output
+// kept off the uploaded results, takes no screenshots, and never passes the username or page text to
+// anything Playwright logs: failures say only what broke.
+test('real leagues: sync in the browser shows every league and keeps it after a reload', async ({ page }) => {
+  test.skip(process.env.LIVE_SLEEPER !== '1' || process.env.REAL_LEAGUES !== '1', 'real-league check runs in its own CI step');
+  const { findRealUser } = await import('./live_seed.mjs');
+  const who = await findRealUser().catch(() => null);
+  expect(!!who, 'could not find a Sleeper account with leagues this season').toBe(true);
   const errors = [];
   watchErrors(page, errors);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route('**/*', route => { if (!servePage(route)) route.continue(); });
   await page.goto(SITE);
   await page.evaluate(() => goTo('fantasy', true));
-  await page.evaluate(u => { const f = document.querySelector('#pg-fantasy #fbUser'); f.value = u; f.form.requestSubmit(); }, user);
+  await page.evaluate(u => { const f = document.querySelector('#pg-fantasy #fbUser'); f.value = u; f.form.requestSubmit(); }, who.username);
   await page.locator('#pg-fantasy #fbPull').click();
   const synced = () => {
     const d = JSON.parse(localStorage.getItem('neuron-local-db') || '{}');
     const n = d.fantasy && d.fantasy.sleeper && d.fantasy.sleeper.leagues && d.fantasy.sleeper.leagues.length;
     return n > 0 && /SLEEPER · WEEK/.test(document.querySelector('#pg-fantasy').textContent) ? n : 0;
   };
-  const ok = await page.waitForFunction(synced, null, { timeout: 45000 }).then(() => true, () => false);
-  expect(ok, 'your leagues did not appear after Sync').toBe(true);
+  const ok = await page.waitForFunction(synced, null, { timeout: 60000 }).then(() => true, () => false);
+  expect(ok, 'the leagues did not appear after Sync').toBe(true);
   const n = await page.evaluate(synced);
+  const { sw, iw } = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
+  expect(sw <= iw + 1, 'the synced page is wider than the screen').toBe(true);
   await page.reload();
   await page.evaluate(() => goTo('fantasy', true));
-  expect(await page.evaluate(synced), 'your leagues were gone after a reload').toBe(n);
+  expect(await page.evaluate(synced) === n, 'the leagues were gone after a reload').toBe(true);
   expect(errors.length, 'the page logged errors').toBe(0);
-  console.log(`# your leagues in the browser: ${n} shown, kept after a reload`);
+  console.log(`# real leagues in the browser (${who.source}): ${n} shown, kept after a reload, fits the screen`);
 });
