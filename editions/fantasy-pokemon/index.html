@@ -322,6 +322,38 @@ m.addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)retur
 document.addEventListener('click',e=>{if(!m.contains(e.target)&&!btn.contains(e.target))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()})})()</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>const SNAP={"coll": [["Portfolio Name", "Category", "Set", "Product Name", "Card Number", "Rarity", "Variance", "Grade", "Card Condition", "Average Cost Paid", "Quantity", "Market Price (As of 2026-11-13)", "Price Override"]], "plan": [["Month-by-Month Payoff"], [], ["Month", "Cards start", "Cards paid", "Cards end", "Card2 start", "Card2 paid", "Card2 end", "Loan start", "Loan interest", "Loan paid", "Loan end", "Total debt end"]], "inputs": [], "cal": {"events": []}, "at": ""};</script>
+<script type="text/plain" id="fantasy-guide">
+FANTASY REFRESH GUIDE FOR CLAUDE (Neuron v1.0 public builds)
+
+The person tapped "Sync with Sleeper" on their own Neuron page. The page can't reach outside sites, so you pull the data and save it to their copy.
+
+1. Use the Sleeper username from their request. Never ask for a password; Sleeper's API is public and read-only.
+2. Find their Neuron: the artifact named in the request (their own copy, never a shared template). If only a title is given, look it up with list_artifacts.
+3. Build the JSON below from Sleeper's public endpoints:
+   https://api.sleeper.app/v1/user/{username}, /v1/state/nfl (week and season), /v1/user/{user_id}/leagues/nfl/{season},
+   then for each league /v1/league/{id}/rosters, /users and /matchups/{week}.
+   Don't fetch /v1/players/nfl (several MB). Resolve player names one at a time with
+   https://api.sleeper.app/stats/nfl/player/{id}?season_type=regular&season={season}&grouping=season
+   If you can't reach api.sleeper.app, say so and give the person the sleeper_pull.py script from the Neuron skill to run on a laptop
+   (python3 sleeper_pull.py USERNAME), then have them paste or attach the sleeper.json it writes. Don't look for another route.
+4. Save it: db_get the document fantasy/sleeper on their artifact (for its version, if it exists), then db_write op "set" at path
+   fantasy/sleeper with the JSON object itself as the data. The page shows it as soon as it lands.
+5. Tell them in a line or two what came in, for example "Week 15 is in: you're 2nd and facing Team X."
+
+JSON shape the page reads:
+{week, season, playoffStart, pulledAt(ms), user,
+ myScore:{leagueId:pts}, oppScore:{leagueId:pts},
+ leagues:[{id, name, short, teams, me(roster_id), type, note, slots[],
+   starters:[{id,n,pos,tm,pts?}], bench:[...], benchMore, ir:[...],
+   standings:[[roster_id, team_name, display_name, wins, losses, pf]],
+   opp:{rid, team, user}, oppStarters:[...],
+   matchups:[{a,b,pa,pb}], lineups:{"roster_id":["Name|POS|TEAM", ...]}}],
+ proj?, projWeek?, projSrc?, projAt?, factors?, dvp?}
+
+Optional, when they ask for lineup help (Who to Play): proj {playerId:[pts_ppr, opponentTeam]} with projWeek/projAt/projSrc;
+factors {week, at, src, vegas:{TEAM:[impliedTotal, spread]}, inj:{playerId:[status, note]}, use:{playerId:[gp, offSnaps, teamOffSnaps, passAtt, rushAtt, targets, rzRush, rzTargets, asOfLabel]}};
+dvp {week, src, QB:{DEF:ptsVsAvg}, RB:{...}, WR:{...}, TE:{...}}. Leave out what you can't find rather than guessing. Say how old any source is.
+</script>
 <script src="neuron_ext.js"></script>
 <script>{
 /* ---------- config ---------- */
@@ -853,39 +885,45 @@ function dbHint(){return S.dbState==='ready'?'':`<p class="note" style="margin-t
 /* ---------- fantasy ---------- */
 const FB_USER='';
 function fmtWhen(ts){return ts?new Date(ts).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'—'}
-async function syncFB(){const st=$('fbStatus');if(st)st.textContent='Syncing with Sleeper…';
-  try{const ur=await fetch('https://api.sleeper.app/v1/user/'+FB_USER).then(r=>r.json());if(!ur||!ur.user_id)throw new Error('Couldn’t find that Sleeper user');
-    const yr=new Date().getFullYear();const leagues=await fetch(`https://api.sleeper.app/v1/user/${ur.user_id}/leagues/nfl/${yr}`).then(r=>r.json());
-    const lg=(leagues||[]).find(l=>l.settings&&l.settings.type===0);
-    if(!lg)throw new Error('No redraft league found on that account');
-    const[rosters,users,nflState]=await Promise.all([
-      fetch(`https://api.sleeper.app/v1/league/${lg.league_id}/rosters`).then(r=>r.json()),
-      fetch(`https://api.sleeper.app/v1/league/${lg.league_id}/users`).then(r=>r.json()),
-      fetch('https://api.sleeper.app/v1/state/nfl').then(r=>r.json()).catch(()=>null)]);
-    const uMap={};for(const u of users||[])uMap[u.user_id]=u.display_name||u.username;
-    const mine=(rosters||[]).find(r=>r.owner_id===ur.user_id);if(!mine)throw new Error('Couldn’t find your roster in that league');
-    let PL=null;try{const c=JSON.parse(localStorage.getItem('neuron-nflplayers')||'null');if(c&&Date.now()-c.t<7*24*3600*1000)PL=c.d}catch{}
-    if(!PL){PL=await fetch('https://api.sleeper.app/v1/players/nfl').then(r=>r.json());try{localStorage.setItem('neuron-nflplayers',JSON.stringify({t:Date.now(),d:PL}))}catch{}}
-    const nm=id=>{if(/^[A-Z]{2,4}$/.test(id))return{name:id+' D/ST',pos:'DEF',team:id,status:null};const p=PL&&PL[id];
-      return p?{name:p.full_name||((p.first_name||'')+' '+(p.last_name||'')).trim(),pos:p.position||'',team:p.team||'FA',status:p.injury_status||null}:{name:'Player '+id,pos:'',team:'',status:null}};
-    const starterIds=mine.starters||[],starters=starterIds.map(nm),bench=(mine.players||[]).filter(id=>!starterIds.includes(id)).map(nm);
-    const standings=(rosters||[]).map(r=>({name:uMap[r.owner_id]||'—',w:(r.settings&&r.settings.wins)||0,l:(r.settings&&r.settings.losses)||0,
-      pf:+(((r.settings&&r.settings.fpts)||0)+'.'+((r.settings&&r.settings.fpts_decimal)||0))})).sort((a,b)=>b.w-a.w||b.pf-a.pf);
-    const myName=uMap[ur.user_id]||'';const rank=standings.findIndex(s=>s.name===myName)+1;
-    await save('fantasy/fb',{username:FB_USER,leagueId:lg.league_id,leagueName:lg.name,week:nflState&&nflState.week||null,
-      record:{w:(mine.settings&&mine.settings.wins)||0,l:(mine.settings&&mine.settings.losses)||0},myName,rank,total:(rosters||[]).length,standings,starters,bench,updatedAt:Date.now()});
-    toast('Synced with Sleeper')}
-  catch(e){if(st)st.textContent="Couldn’t sync — "+(e&&e.message||'try again');toast('Sync failed')}}
-function fbHTML(){const fb=S.fantasyFB;
-  if(!fb)return`<div class="g" style="margin-top:14px"><b>Not synced yet</b><p class="note" style="margin-top:6px">Pull your league roster and standings straight from Sleeper — no login needed.</p>
-    <button class="btn a" id="fbSync" style="width:100%;margin-top:10px">Sync with Sleeper</button><p class="note" id="fbStatus" style="margin-top:8px"></p></div>`;
-  const rowP=p=>`<div class="row"><span><b style="font-weight:600">${esc(p.name)}</b><br><span class="mute" style="font-size:12px">${esc(p.pos)}${p.team?' · '+esc(p.team):''}</span></span>${p.status?`<span class="tone y">${esc(p.status)}</span>`:''}</div>`;
-  return`<div class="hero"><div><div class="mute" style="font-size:12.5px">${esc(fb.leagueName||'Your league')}</div><div style="font:800 26px/1.15 Sora">${fb.record.w}-${fb.record.l}${fb.rank?` · #${fb.rank} of ${fb.total}`:''}</div></div><button class="tagp" id="fbSync">resync</button></div>
-   <p class="note">Synced ${esc(fmtWhen(fb.updatedAt))}${fb.week?' · Week '+fb.week:''}</p><p class="note" id="fbStatus"></p>
-   <div class="sec"><span>STARTERS</span></div><div class="g" style="padding:2px 16px">${(fb.starters||[]).map(rowP).join('')}</div>
-   <div class="sec"><span>BENCH</span></div><div class="g" style="padding:2px 16px">${(fb.bench||[]).length?(fb.bench||[]).map(rowP).join(''):'<p class="note">Empty bench.</p>'}</div>
-   <div class="sec"><span>STANDINGS</span></div><div class="tw"><table class="stab"><thead><tr><th>#</th><th>Team</th><th class="n">W</th><th class="n">L</th><th class="n">PF</th></tr></thead>
-    <tbody>${(fb.standings||[]).map((s,i)=>`<tr${s.name===fb.myName?' style="background:rgba(255,138,61,.14)"':''}><td>${i+1}</td><td>${esc(s.name)}</td><td class="n">${s.w}</td><td class="n">${s.l}</td><td class="n">${s.pf.toFixed(1)}</td></tr>`).join('')}</tbody></table></div>`}
+/* ---------- Sleeper sync (v1.0 public builds) ----------
+   Claude pages can't reach outside sites, so the page never calls Sleeper itself.
+   "Sync with Sleeper" opens a Claude chat with the request filled in. Claude pulls the
+   leagues and saves them to this artifact's database (fantasy/sleeper); the page picks
+   them up live. A paste box is the backup. tools/sanitize_neuron.py puts this block in
+   every public build, so keep it free of personal data. */
+const SELF_URL='';
+function fbUser(){let ls='';try{ls=localStorage.getItem('neuron-sleeper')||''}catch{}return(S.fbProf&&S.fbProf.sleeper)||FB_USER||ls}
+function fbReqText(){const u=fbUser()||'MY_SLEEPER_USERNAME';const where=SELF_URL?`My Neuron is ${SELF_URL}.`:`My Neuron is my own copy of the artifact “${document.title}” in my Claude account.`;
+  return`Sync my Neuron Fantasy tab with Sleeper. My Sleeper username is ${u}. ${where} Open it and follow the “Fantasy refresh” steps in its script tag with id fantasy-guide: pull my Sleeper leagues for this week (rosters, matchups, both starting lineups, standings) from Sleeper’s public API, then save the JSON to that artifact’s database document fantasy/sleeper with db_write. No password is needed.`}
+function fbAskHref(){return'https://claude.ai/new?q='+encodeURIComponent(fbReqText())}
+function fbValid(d){return!!(d&&Array.isArray(d.leagues)&&d.leagues.length&&d.leagues.every(l=>l&&Array.isArray(l.starters)&&Array.isArray(l.standings)&&l.opp))}
+async function fbSaveUser(v){v=String(v||'').trim().slice(0,40);S.fbProf={...(S.fbProf||{}),sleeper:v};try{localStorage.setItem('neuron-sleeper',v)}catch{}
+  if(S.db)try{await S.db.doc('settings/profile').set(S.fbProf)}catch{}renderPage('fantasy')}
+const FB_WAIT='Waiting for Claude… your leagues show up here as soon as it saves them. You can close the chat once it says it’s done.';
+function fbAskCard(){const u=fbUser(),wait=S.fbWait&&!S.fx;
+  return`<a class="btn a fbask" id="fbAsk" href="${esc(fbAskHref())}" target="_blank" rel="noopener" style="display:block;text-align:center;width:100%;margin-top:10px">Sync with Sleeper</a>
+   <p class="note" id="fbStatus" style="margin-top:8px">${wait?FB_WAIT:'Opens a Claude chat with the request filled in. Send it, and Claude pulls your leagues into this page.'}</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="tagp" id="fbCopy" type="button">Copy request</button><button class="tagp" id="fbPaste" type="button">Paste data instead</button></div>`}
+function fbHTML(){const u=fbUser();
+  return`<div class="g" style="margin-top:14px" data-fb-setup><b>${u?'Ready to sync':'Connect your Sleeper leagues'}</b>
+   <p class="note" style="margin-top:6px">${u?`Username <b>${esc(u)}</b> is saved on this page.`:'Enter your Sleeper username. Usernames are public, so no password is needed.'}</p>
+   <form class="fld" id="fbForm"><input id="fbUser" value="${esc(u)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="your Sleeper username" aria-label="Sleeper username"><button class="btn${u?'':' a'}">${u?'Update':'Save'}</button></form>
+   ${u?fbAskCard():''}</div>`}
+function fbSettingsHTML(){const u=fbUser();
+  return`<div class="sec"><span>SLEEPER</span><span class="mute">${u?esc(u):'no username'}</span></div>
+   <div class="g" style="padding:10px 16px" data-fb-settings><a class="btn a" href="${esc(fbAskHref())}" target="_blank" rel="noopener" style="display:block;text-align:center" id="fbAsk2">Sync with Sleeper</a>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="tagp" id="fbCopy" type="button">Copy request</button><button class="tagp" id="fbPaste" type="button">Paste data</button><button class="tagp" id="fbUserEdit" type="button">Change username</button><button class="tagp" id="fbClear" type="button">Clear Sleeper data</button></div></div>`}
+function fbSheet(){openSheet(`<h2 style="margin:0 0 4px;font:700 22px Sora">Sync with Sleeper</h2><p class="note">Claude pulls your leagues and saves them here. Send the chat, then come back.</p>
+   <a class="btn a" href="${esc(fbAskHref())}" target="_blank" rel="noopener" id="fbSheetGo" style="display:block;text-align:center;margin-top:12px">Open Claude</a>`,B=>{B.querySelector('#fbSheetGo').onclick=()=>{S.fbWait=Date.now();closeSheet()}})}
+async function fbCopy(){try{await navigator.clipboard.writeText(fbReqText());toast('Copied. Paste it into a Claude chat.')}catch{openSheet(`<h2 style="margin:0 0 4px;font:700 22px Sora">Copy this into Claude</h2><textarea class="paste" readonly>${esc(fbReqText())}</textarea>`)}}
+function fbPasteSheet(){openSheet(`<h2 style="margin:0 0 4px;font:700 22px Sora">Paste Sleeper data</h2><p class="note">If Claude gave you a sleeper.json file or a block of JSON, paste it here.</p><textarea class="paste" id="fbJson" placeholder='{"week": 15, "leagues": [ … ] }'></textarea><button class="btn a" id="fbLoad" style="width:100%;margin-top:10px">Load it</button>`,
+  B=>{B.querySelector('#fbLoad').onclick=async()=>{let d;try{d=JSON.parse(B.querySelector('#fbJson').value)}catch{toast('That isn’t valid JSON');return}if(d&&typeof d.v==='string'){try{d=JSON.parse(d.v)}catch{}}
+    if(!fbValid(d)){toast('That doesn’t look like Neuron’s Sleeper data');return}d.pulledAt=d.pulledAt||Date.now();closeSheet();await save('fantasy/sleeper',d);toast('Loaded '+d.leagues.length+' league'+(d.leagues.length>1?'s':''))}})}
+function bindFB(R){const f=R.querySelector('#fbForm');if(f)f.onsubmit=e=>{e.preventDefault();const v=R.querySelector('#fbUser').value.trim();if(!v){toast('Add your Sleeper username');return}if(document.activeElement)document.activeElement.blur();fbSaveUser(v);toast('Saved')};
+  R.querySelectorAll('#fbAsk,#fbAsk2').forEach(a=>a.onclick=()=>{S.fbWait=Date.now();const st=R.querySelector('#fbStatus');if(st)st.textContent=FB_WAIT});
+  const c=R.querySelector('#fbCopy');if(c)c.onclick=fbCopy;const p=R.querySelector('#fbPaste');if(p)p.onclick=fbPasteSheet;
+  const ue=R.querySelector('#fbUserEdit');if(ue)ue.onclick=()=>openSheet(`<h2 style="margin:0 0 4px;font:700 22px Sora">Sleeper username</h2><form class="fld" id="fbForm2"><input id="fbUser2" value="${esc(fbUser())}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sleeper username"><button class="btn a">Save</button></form>`,B=>{B.querySelector('#fbForm2').onsubmit=e=>{e.preventDefault();const v=B.querySelector('#fbUser2').value.trim();if(!v)return;closeSheet();fbSaveUser(v);toast('Saved')}});
+  const cl=R.querySelector('#fbClear');if(cl)cl.onclick=()=>openSheet(`<h2 style="margin:0 0 4px;font:700 22px Sora">Clear Sleeper data?</h2><p class="note">Removes the leagues saved on this page. Your username stays, and you can sync again any time.</p><button class="btn a" id="fbClearGo" style="width:100%;margin-top:10px">Clear it</button>`,B=>{B.querySelector('#fbClearGo').onclick=()=>{closeSheet();S.fbWait=0;del('fantasy/sleeper');toast('Cleared')}})}
 function bbPasteSheet(){openSheet(`<h2 style="margin:0 0 4px;font:700 22px Sora">Paste Yahoo roster/standings</h2><p class="note">Paste the text from your Ball Knowers team or standings page. Neuron pulls out your record and roster.</p><textarea class="paste" id="bbTxt" placeholder="Paste here…"></textarea><button class="btn a" id="bbGo" style="width:100%;margin-top:10px">Read it</button>`,
   B=>{B.querySelector('#bbGo').onclick=()=>{const t=B.querySelector('#bbTxt').value.trim();if(t.length<20){toast('Paste a bit more text');return}closeSheet();importBB(t)}})}
 async function importBB(text){let sample=null;try{sample=await claude.use('sample')}catch{}
@@ -908,7 +946,7 @@ function bbHTML(){const bb=S.fantasyBB;
 function pgFantasy(){const tab=S.fantasyTab||'fb';
   return`<div class="kick">FANTASY · ${tab==='fb'?'FOOTBALL':'BASKETBALL'}</div>
    <div class="seg" id="fTab"><button type="button" data-t="fb" aria-pressed="${tab==='fb'}">Football</button><button type="button" data-t="bb" aria-pressed="${tab==='bb'}">Basketball</button></div>
-   ${tab==='fb'?(S.fx&&NX.pgFantasy?NX.pgFantasy():fbHTML()):bbHTML()}${dbHint()}`}
+   ${tab==='fb'?(S.fx&&NX.pgFantasy?NX.pgFantasy()+fbSettingsHTML():fbHTML()):bbHTML()}${dbHint()}`}
 
 /* ---------- bind ---------- */
 function bindPage(k){const R=$('pg-'+k);
@@ -932,7 +970,7 @@ function bindPage(k){const R=$('pg-'+k);
     R.querySelectorAll('[data-reopen]').forEach(b=>b.onclick=()=>setPlan(b.dataset.reopen,'open'));
     R.querySelectorAll('.pl').forEach(swipeable)}
   if(k==='fantasy'){if((S.fantasyTab||'fb')==='fb'&&S.fx&&NX.bindFantasy)NX.bindFantasy(R);R.querySelectorAll('#fTab button').forEach(b=>b.onclick=()=>{S.fantasyTab=b.dataset.t;renderPage('fantasy')});
-    const fs=$('fbSync');if(fs)fs.onclick=syncFB;const bp=$('bbPaste');if(bp)bp.onclick=bbPasteSheet}}
+    if((S.fantasyTab||'fb')==='fb')bindFB(R);const bp=$('bbPaste');if(bp)bp.onclick=bbPasteSheet}}
 function setPlan(id,st){const p=S.plans.find(x=>x.id===id);if(p){save('plans/'+id,{...p,status:st,doneAt:st==='done'?Date.now():null});toast(st==='done'?'Done ✓':st==='dropped'?'Dropped':'Reopened')}}
 function swipeable(el){const fg=el.querySelector('.fg');let x0=null,dx=0,y0=0,lock=null;
   el.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;x0=e.clientX;y0=e.clientY;dx=0;lock=null});
@@ -1011,9 +1049,9 @@ $('refresh').onclick=async()=>{const b=$('refresh');if(S.sheetTab&&S.sheetTab!==
   if(!db){S.dbState='offline';render(true);return}S.db=db;
   const t=setTimeout(()=>{if(S.dbState==='connecting'){S.dbState='slow';render(true)}},10000);
   const sub=(col,fn)=>{try{db.collection(col).onSnapshot(s=>{clearTimeout(t);S.dbState='ready';fn((s.docs||[]).map(d=>d.data()));render(true)},()=>{S.dbState='error';render(true)})}catch{S.dbState='error'}};
-  try{db.collection('settings').onSnapshot(s=>{for(const d of s.docs||[]){if(d.id==='lock'){const was=hasLock();LK.cfg=d.data();if(!was&&hasLock())veil(true)}}},()=>{})}catch{}
+  try{db.collection('settings').onSnapshot(s=>{for(const d of s.docs||[]){if(d.id==='profile'){S.fbProf=d.data();render(true)}if(d.id==='lock'){const was=hasLock();LK.cfg=d.data();if(!was&&hasLock())veil(true)}}},()=>{})}catch{}
   try{db.collection('health').onSnapshot(s=>{for(const d of s.docs||[]){if(d.id==='latest')S.health=d.data()}render(true)},()=>{})}catch{}
-  try{db.collection('fantasy').onSnapshot(s=>{for(const d of s.docs||[]){if(d.id==='fb')S.fantasyFB=d.data();if(d.id==='bb')S.fantasyBB=d.data();if(d.id==='sleeper')S.fx=d.data()}render(true)},()=>{})}catch{}
+  try{db.collection('fantasy').onSnapshot(s=>{for(const d of s.docs||[]){if(d.id==='fb')S.fantasyFB=d.data();if(d.id==='bb')S.fantasyBB=d.data();if(d.id==='sleeper'){if(S.fbWait&&!S.fx)toast('Sleeper synced');S.fbWait=0;S.fx=d.data()}}render(true)},()=>{})}catch{}
   sub('body',d=>S.body=d.filter(x=>x&&x.date));sub('money',d=>S.moneyLog=d.filter(x=>x&&x.id));sub('plans',d=>S.plans=d.filter(x=>x&&x.id));sub('ideas',d=>S.myIdeas=d.filter(x=>x&&x.id));sub('rtopics',d=>S.rtopics=d.filter(x=>x&&x.id));sub('grades',d=>S.grades=d.filter(x=>x&&x.id));sub('cards',d=>S.myCards=d.filter(x=>x&&x.id));
   try{db.collection('projects').onSnapshot(s=>{const o={};for(const d of s.docs||[]){const v=d.data();const id=(v&&v.key)||d.id;if(id)o[id]=v}S.proj=o;render(true)},()=>{})}catch{}})();
 

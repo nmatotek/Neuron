@@ -1,0 +1,30 @@
+FANTASY REFRESH GUIDE FOR CLAUDE (Neuron v1.0 public builds)
+
+The person tapped "Sync with Sleeper" on their own Neuron page. The page can't reach outside sites, so you pull the data and save it to their copy.
+
+1. Use the Sleeper username from their request. Never ask for a password; Sleeper's API is public and read-only.
+2. Find their Neuron: the artifact named in the request (their own copy, never a shared template). If only a title is given, look it up with list_artifacts.
+3. Build the JSON below from Sleeper's public endpoints:
+   https://api.sleeper.app/v1/user/{username}, /v1/state/nfl (week and season), /v1/user/{user_id}/leagues/nfl/{season},
+   then for each league /v1/league/{id}/rosters, /users and /matchups/{week}.
+   Don't fetch /v1/players/nfl (several MB). Resolve player names one at a time with
+   https://api.sleeper.app/stats/nfl/player/{id}?season_type=regular&season={season}&grouping=season
+   If you can't reach api.sleeper.app, say so and give the person the sleeper_pull.py script from the Neuron skill to run on a laptop
+   (python3 sleeper_pull.py USERNAME), then have them paste or attach the sleeper.json it writes. Don't look for another route.
+4. Save it: db_get the document fantasy/sleeper on their artifact (for its version, if it exists), then db_write op "set" at path
+   fantasy/sleeper with the JSON object itself as the data. The page shows it as soon as it lands.
+5. Tell them in a line or two what came in, for example "Week 15 is in: you're 2nd and facing Team X."
+
+JSON shape the page reads:
+{week, season, playoffStart, pulledAt(ms), user,
+ myScore:{leagueId:pts}, oppScore:{leagueId:pts},
+ leagues:[{id, name, short, teams, me(roster_id), type, note, slots[],
+   starters:[{id,n,pos,tm,pts?}], bench:[...], benchMore, ir:[...],
+   standings:[[roster_id, team_name, display_name, wins, losses, pf]],
+   opp:{rid, team, user}, oppStarters:[...],
+   matchups:[{a,b,pa,pb}], lineups:{"roster_id":["Name|POS|TEAM", ...]}}],
+ proj?, projWeek?, projSrc?, projAt?, factors?, dvp?}
+
+Optional, when they ask for lineup help (Who to Play): proj {playerId:[pts_ppr, opponentTeam]} with projWeek/projAt/projSrc;
+factors {week, at, src, vegas:{TEAM:[impliedTotal, spread]}, inj:{playerId:[status, note]}, use:{playerId:[gp, offSnaps, teamOffSnaps, passAtt, rushAtt, targets, rzRush, rzTargets, asOfLabel]}};
+dvp {week, src, QB:{DEF:ptsVsAvg}, RB:{...}, WR:{...}, TE:{...}}. Leave out what you can't find rather than guessing. Say how old any source is.
