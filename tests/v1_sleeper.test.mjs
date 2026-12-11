@@ -149,6 +149,28 @@ for (const dir of BUILDS) {
     p.close();
   });
 
+  test(`${dir}: leagues saved without a username ask for one before Sync, never send a blank request`, async () => {
+    const c = v1Claude();
+    const p = await openV1(dir, { claude: c });
+    await c.db.collection('fantasy').doc('sleeper').set(SAMPLE);
+    await tick(80);
+    const R = await p.fantasy();
+    assert.match(R.textContent, /Team One/);
+    assert.equal(R.querySelector('#fbAsk2'), null, 'no Sync link while the username is missing');
+    await p.click('#pg-fantasy #fbNeedUser');
+    const f = p.$('#fbForm2');
+    assert.ok(f, 'username sheet opens');
+    p.$('#fbUser2').value = 'test_user';
+    f.dispatchEvent(new p.w.Event('submit', { cancelable: true }));
+    await tick(60);
+    assert.equal(c.db.store.get('settings/profile').sleeper, 'test_user');
+    const a = p.$('#pg-fantasy #fbAsk2');
+    assert.ok(a, 'Sync link appears once the username is saved');
+    assert.match(decodeURIComponent(a.href.split('q=')[1]), /username is test_user/);
+    assert.deepEqual(p.errors, []);
+    p.close();
+  });
+
   test(`${dir}: outside Claude (no storage) the username is kept on the device and nothing errors`, async () => {
     const p = await openV1(dir);
     const R = await p.fantasy();
