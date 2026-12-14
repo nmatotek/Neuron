@@ -52,16 +52,17 @@ GitHub Actions runs all of these on every pull request.
 - Grades in the Cards tab are estimates, the Money tab is not financial advice, and research findings should be checked against their sources. Card names belong to their owners; Neuron shows no brand logos.
 - See [CONTRIBUTING.md](CONTRIBUTING.md) to build a new Dendrite.
 
-## Neuron starter (the full app)
+## Get Neuron
 
 **Get it in two taps: [nmatotek.github.io/Neuron](https://nmatotek.github.io/Neuron/)**
 
-Pick a version, attach its file to a Claude chat, and say **"set up Neuron"**. Claude publishes your own private copy, with no data in it.
+Attach the file to a Claude chat and say **"set up Neuron"**. Claude publishes your own private copy, with no data in it.
 
 | Version | What's in it | File |
 |---|---|---|
-| **Neuron** (full) | Home, Pokémon, Money, Time, Health, Projects, Research, Fantasy | [`neuron-starter.skill`](releases/neuron-starter.skill) |
 | **Neuron · Fantasy + Pokémon** | Home, Pokémon, Fantasy | [`neuron-fantasy-pokemon.skill`](releases/neuron-fantasy-pokemon.skill) |
+
+Only this edition is shared for now. The other tabs (Money, Time, Health, Projects, Research) stay in the source but aren't offered as a download.
 
 The source is in [`neuron/`](neuron/) and [`editions/fantasy-pokemon/`](editions/fantasy-pokemon/), and [CHANGELOG.md](CHANGELOG.md) lists what's in each version.
 
