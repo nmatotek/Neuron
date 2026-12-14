@@ -9,15 +9,13 @@ All notable changes to Neuron. Versions follow [SemVer](https://semver.org/); `-
 - Get Neuron page: a footer that says it's as-is with no warranty, that grades and Who to Play are estimates, that your data stays in your own artifact, and that Neuron isn't affiliated with Anthropic, Sleeper, Collectr, Nintendo or The Pokémon Company.
 - Fantasy + Pokémon: the same short note at the bottom of Home, added by `tools/build_edition.py` so every rebuild keeps it.
 
-### Fixed
-- Fantasy + Pokémon on phones: "NEURON" no longer overlaps the version badge; the badge drops its "PUBLIC ·" prefix on narrow screens.
-
 ### Removed
 - The full Neuron download (`releases/neuron-starter.skill`) and its option on the Get Neuron page. Only **Fantasy + Pokémon** (Home, Pokémon, Fantasy) is shared for now. The other tabs stay in the source.
 - `advice/`: Claude's suggestions arrive as `[Advice]` pull requests. The first note is a DORA review with seven moves, ranked by payoff.
 - `AGENTS.md`: folded in the review's house rules (what Soma, Dendrites and Synapses are, small batches, escaping data, no network calls from the page, free-plan guides, tagging what goes live) alongside the test-first flow.
 
 ### Fixed
+- Fantasy + Pokémon on phones: "NEURON" no longer overlaps the version badge; the badge drops its "PUBLIC ·" prefix on narrow screens.
 - Sleeper sync on the public v1.0 pages (Neuron · Public, Fantasy + Pokémon, and both .skill downloads) no longer says "Sync failed". The page used to call Sleeper itself, which Claude pages block on every device. Now you save your Sleeper username once, tap **Sync with Sleeper**, and a Claude chat opens with the request filled in; Claude pulls your leagues and they appear on the page as soon as it saves them. Copy request, Paste data and Clear Sleeper data are there as backups. `tools/sanitize_neuron.py` applies the same fix to every future public build (`tools/sleeper_sync_patch.py`), and `tests/v1_sleeper.test.mjs` checks it in CI.
 - Neuron · Fantasy (and the Fantasy tab in Starter): **Sync with Sleeper** is now one tap that opens Claude with the request, instead of copy and paste.
 - Sleeper sync on the v1.0 pages: if your leagues were pasted in without a username, **Sync with Sleeper** now asks for your username first instead of sending Claude a request with a blank one. Copy request and the ⟳ Refresh sheet do the same.
