@@ -15,6 +15,7 @@ All notable changes to Neuron. Versions follow [SemVer](https://semver.org/); `-
 - The full Neuron download (`releases/neuron-starter.skill`) and its option on the Get Neuron page. Only **Fantasy + Pokémon** (Home, Pokémon, Fantasy) is shared for now. The other tabs stay in the source.
 
 ### Fixed
+- Privacy: the public pages named a real fantasy league and a real lender, and showed a real loan rate, in hidden Money and Basketball text. Replaced with generic wording, and both names are now on the hashed denylist so the privacy scan blocks them.
 - Fantasy + Pokémon on phones: "NEURON" no longer overlaps the version badge; the badge drops its "PUBLIC ·" prefix on narrow screens.
 - Sleeper sync on the public v1.0 pages (Neuron · Public, Fantasy + Pokémon, and both .skill downloads) no longer says "Sync failed". The page used to call Sleeper itself, which Claude pages block on every device. Now you save your Sleeper username once, tap **Sync with Sleeper**, and a Claude chat opens with the request filled in; Claude pulls your leagues and they appear on the page as soon as it saves them. Copy request, Paste data and Clear Sleeper data are there as backups. `tools/sanitize_neuron.py` applies the same fix to every future public build (`tools/sleeper_sync_patch.py`), and `tests/v1_sleeper.test.mjs` checks it in CI.
 - Neuron · Fantasy (and the Fantasy tab in Starter): **Sync with Sleeper** is now one tap that opens Claude with the request, instead of copy and paste.
