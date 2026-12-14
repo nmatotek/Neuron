@@ -5,6 +5,14 @@ All notable changes to Neuron. Versions follow [SemVer](https://semver.org/); `-
 ## [Unreleased]
 
 ### Added
+- Fantasy + Pokémon v1.1: actual points with the projection under them (green if beat, red if missed), and projected totals under the live score.
+- Fantasy + Pokémon v1.1: Weekly recap card. Claude writes what could have gone better (bench points left, projected vs actual) and what to watch next week, saved as a Research topic.
+- Fantasy + Pokémon v1.1: Import screenshots for free plans. Snap your Sleeper matchup and lineup and the page reads them itself.
+- Skill: "update my Neuron" pulls the newest edition from this repo and keeps the person's data and settings; falls back to the skill's own files when GitHub is blocked.
+- Skill and fantasy guide: free-plan order (shell, then web fetch with a cache-busting query string, then screenshots), plus the link-preview picture (`thumb.jpg`, original art).
+
+### Changed
+- Fantasy + Pokémon v1.1: tab switches stay smooth (heavy work waits until the page lands). Wording: grades are a "better estimate", and the PIN lock asks for a PIN, not a password.
 - `LICENSE`: MIT. Free to use, as-is, no warranty.
 - Get Neuron page: a footer that says it's as-is with no warranty, that grades and Who to Play are estimates, that your data stays in your own artifact, and that Neuron isn't affiliated with Anthropic, Sleeper, Collectr, Nintendo or The Pokémon Company.
 - Fantasy + Pokémon: the same short note at the bottom of Home, added by `tools/build_edition.py` so every rebuild keeps it.
