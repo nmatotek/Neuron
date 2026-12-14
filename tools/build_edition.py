@@ -40,6 +40,12 @@ def main():
     s = must_replace(s, "function srcLine(){const lab={poke:'Tracker',money:'Cash-Flow',time:'Calendar'};return Object.entries(S.src).map(",
                         "function srcLine(){const lab={poke:'Tracker',money:'Cash-Flow',time:'Calendar'};return Object.entries(S.src).filter(([k])=>EDITION.includes(k)).map(")
     s = must_replace(s, "${acts([['pkSell','Sell → loan','tick slabs','$'],", "${acts([...(EDITION.includes('money')?[['pkSell','Sell → loan','tick slabs','$']]:[]),")
+    # 4. Preflight footer on home: as-is, estimates, private, not affiliated
+    s = must_replace(s, '<p class="note" style="margin-top:16px">${srcLine()}</p>`}',
+        '<p class="note" style="margin-top:16px">${srcLine()}</p>'
+        '<p class="note" data-about style="margin-top:22px;opacity:.8">Made for fun. Free to use, as-is, no warranty (MIT). '
+        'Card grades are estimates and Who to Play is a projection, not a promise. Your data stays in your own private Claude artifact. '
+        'Not affiliated with or endorsed by Anthropic, Sleeper, Collectr, Nintendo or The Pokémon Company.</p>`}')
     # no money page: no money lock
     s = must_replace(s, "$('lockBtn').onclick=", "if(!EDITION.includes('money'))$('lockBtn').hidden=true;\n$('lockBtn').onclick=")
     s = re.sub(r"<title>[^<]*</title>", f"<title>{title}</title>", s, count=1)

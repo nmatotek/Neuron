@@ -728,7 +728,7 @@ function pgHome(){const P=poke(),M=moneyModel(),E=events();const d0=new Date(TOD
   <div class="g" style="padding:4px 16px">${open.slice(0,3).map(p=>`<div class="row"><span>${esc(p.text)}</span><button class="btn" style="min-height:38px;padding:4px 12px" data-done="${esc(p.id)}" aria-label="Mark done">✓</button></div>`).join('')||'<p class="note">No open plans. Add what you commit to and it shows up here.</p>'}</div>`:''}
   ${EDITION.includes('time')?`<div class="sec"><span>UP NEXT</span><button class="tagp" data-go="time">week →</button></div>
   <div class="g" style="padding:4px 16px">${up.slice(0,3).map(e=>`<div class="ev"><b>${e.all?'All day':fmtT(e.s)}</b><span>${esc(e.t)}<br><span class="mute" style="font-size:12.5px">${fmtD(e.s)}</span></span></div>`).join('')||'<p class="note">Nothing scheduled this week.</p>'}</div>`:''}
-  <p class="note" style="margin-top:16px">${srcLine()}</p>`}
+  <p class="note" style="margin-top:16px">${srcLine()}</p><p class="note" data-about style="margin-top:22px;opacity:.8">Made for fun. Free to use, as-is, no warranty (MIT). Card grades are estimates and Who to Play is a projection, not a promise. Your data stays in your own private Claude artifact. Not affiliated with or endorsed by Anthropic, Sleeper, Collectr, Nintendo or The Pokémon Company.</p>`}
 function srcLine(){const lab={poke:'Tracker',money:'Cash-Flow',time:'Calendar'};return Object.entries(S.src).filter(([k])=>EDITION.includes(k)).map(([k,s])=>`${lab[k]}: ${s.st==='live'?'live '+esc(s.at):s.st==='snap'?'snapshot':esc(s.msg||'needs attention')}`).join(' · ')}
 
 /* ---------- Pokémon: tracker tabs as tabs ---------- */

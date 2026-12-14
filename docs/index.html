@@ -21,7 +21,7 @@ h1 span{background:linear-gradient(90deg,var(--gold),#ff8a3d 50%,#b08cff);-webki
 .pick{display:flex;gap:8px;margin:34px 0 14px;background:var(--glass);border:1px solid var(--edge);border-radius:16px;padding:5px}
 .pick button{flex:1;border:0;background:none;color:var(--mute);font:600 14.5px inherit;font-family:inherit;padding:12px 8px;border-radius:12px;cursor:pointer;transition:all .25s}
 .pick button[aria-pressed=true]{background:var(--gold);color:#1a1404}
-.ed{font-size:14px;color:var(--mute);min-height:44px;margin-bottom:18px}
+.ed{font-size:14px;color:var(--mute);min-height:44px;margin:34px 0 18px}
 .steps{display:flex;flex-direction:column;gap:12px}
 .step{display:flex;gap:16px;align-items:center;padding:18px;border-radius:20px;border:1px solid var(--edge);background:rgba(10,12,20,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .n{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 17px inherit;font-family:inherit;color:#1a1404;background:var(--gold);box-shadow:0 0 24px rgba(255,213,122,.45)}
@@ -37,7 +37,7 @@ h2{font-size:22px;margin:52px 0 14px;letter-spacing:-.01em}
 .f b{display:flex;align-items:center;gap:8px;font-size:15px}.f i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
 .f span{display:block;font-size:13px;color:var(--mute);margin-top:4px}
 .faq details{border-top:1px solid var(--edge);padding:14px 2px}.faq summary{cursor:pointer;font-weight:650}.faq p{color:#c0c7d6;font-size:14.5px;margin-top:8px}
-footer{margin-top:50px;font-size:13px;color:var(--mute)}footer a{color:var(--ink)}
+footer{margin-top:50px;font-size:13px;color:var(--mute)}footer a{color:var(--ink)}footer p{margin-top:8px}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--gold);color:#1a1404;font-weight:700;padding:10px 16px;border-radius:99px;transition:all .3s;z-index:2}
 .toast.on{opacity:1;transform:translateX(-50%)}
 @media(max-width:560px){.step{flex-wrap:wrap}.step .btn{width:100%;justify-content:center}}
@@ -49,12 +49,8 @@ footer{margin-top:50px;font-size:13px;color:var(--mute)}footer a{color:var(--ink
 <main>
   <div class="kick">NEURON · v1.0 · RUNS INSIDE CLAUDE</div>
   <h1>Your life,<br><span>one neuron.</span></h1>
-  <p class="lead">A glowing neural orb you can tap into. Fantasy football with a research-backed lineup formula, a Pokémon card tracker and grader, plus money, time, health, projects and research. It's private to you, and Claude keeps it updated.</p>
+  <p class="lead">A glowing neural orb you can tap into. Fantasy football with a research-backed lineup formula and a Pokémon card tracker and grader. It's private to you, and Claude keeps it updated.</p>
 
-  <div class="pick" role="group" aria-label="Choose an edition">
-    <button type="button" aria-pressed="true" data-ed="full">Full Neuron</button>
-    <button type="button" aria-pressed="false" data-ed="fp">Fantasy + Pokémon</button>
-  </div>
   <p class="ed" id="edText"></p>
 
   <div class="steps">
@@ -80,20 +76,21 @@ footer{margin-top:50px;font-size:13px;color:var(--mute)}footer a{color:var(--ink
     <details><summary>How does "Who to Play" decide?</summary><p>It starts from Sleeper's projection and adjusts it by up to ±20%. The adjustment weighs opportunity (touches, targets, snaps, red-zone looks) at 44%, the Vegas team total at 28%, game script at 16% and the matchup at 12%. Then it compares your lineup with the best one and shows the swaps, or says "✓ Neuron agrees".</p></details>
   </div>
 
-  <footer>Neuron is open source: <a href="https://github.com/nmatotek/Neuron">github.com/nmatotek/Neuron</a> · built with Claude</footer>
+  <footer>
+    <p>Neuron is open source: <a href="https://github.com/nmatotek/Neuron">github.com/nmatotek/Neuron</a> · built with Claude</p>
+    <p>Made for fun. Free to use, as-is, with no warranty (<a href="https://github.com/nmatotek/Neuron/blob/main/LICENSE">MIT license</a>). Card grades are estimates, and Who to Play is a projection, not a promise. Your data stays in your own private Claude artifact; nothing is sent here.</p>
+    <p>Not affiliated with or endorsed by Anthropic, Sleeper, Collectr, Nintendo or The Pokémon Company. Pokémon and card names belong to their owners.</p>
+  </footer>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 const REPO='https://github.com/nmatotek/Neuron/raw/main/releases/';
 const ED={
-  full:{file:'neuron-starter.skill',demo:'https://claude.ai/artifact/2LEhxiP2TZFztYgZYCx3fZ',
-    text:'Everything: Home, Pokémon, Money, Time, Health, Projects, Research and Fantasy.',
-    feat:[['#ffd23f','Pokémon','Collection, AI grader, tracker tabs'],['#ff8a3d','Fantasy','Sleeper sync, projections, Who to Play'],['#3fe0a5','Money','Payoff simulator, what-if sliders'],['#5aa9ff','Time','Your week at a glance'],['#ff6f91','Health','Oura import, sleep trends'],['#b08cff','Projects','Plans, idea vault'],['#4fe3d0','Research','Living briefs, knowledge map']]},
   fp:{file:'neuron-fantasy-pokemon.skill',demo:'https://claude.ai/artifact/9nGMbDp1fh11RwEQx8rEKe',
     text:'Just the fun stuff: Fantasy football and Pokémon cards, around the same orb.',
     feat:[['#ff8a3d','Fantasy','Sleeper sync, projections, matchups, Who to Play'],['#ffd23f','Pokémon','Collection, AI grader, tracker tabs'],['#ffd57a','The orb','Honeycomb view, themes, tap anything']]}};
 const MSG='Set up Neuron for me from the attached skill file. Publish it as my own private artifact, then walk me through the first setup.';
-let cur='full';
+let cur='fp';
 function set(k){cur=k;const e=ED[k];
   document.querySelectorAll('.pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ed===k));
   document.getElementById('edText').textContent=e.text;
@@ -105,7 +102,7 @@ document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>set(b.dataset
 const toast=t=>{const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)};
 document.getElementById('dl').addEventListener('click',()=>toast('Downloading. Now tap "Open Claude"'));
 document.getElementById('cp').onclick=async()=>{try{await navigator.clipboard.writeText(MSG);toast('Copied')}catch{toast('Copy failed. Hold to select instead')}};
-set('full');
+set('fp');
 // the orb
 (()=>{const c=document.getElementById('orb'),x=c.getContext('2d');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const cols=['#ffd23f','#ff8a3d','#3fe0a5','#5aa9ff','#ff6f91','#b08cff','#4fe3d0','#ffd57a'];let W,H,D,P=[];

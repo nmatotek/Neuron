@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Rebuild the downloadable .skill files in releases/ from the repo.
 
-  neuron-starter.skill          = releases/src/neuron-starter/SKILL.md + neuron/ + synapses/sleeper/sleeper_pull.py
-  neuron-fantasy-pokemon.skill  = releases/src/neuron-fantasy-pokemon/SKILL.md + editions/fantasy-pokemon/ + the same script
+  neuron-fantasy-pokemon.skill  = releases/src/neuron-fantasy-pokemon/SKILL.md + editions/fantasy-pokemon/ + synapses/sleeper/sleeper_pull.py
 
-Run after changing neuron/ (and after tools/build_edition.py for the Fantasy + Pokémon edition).
+Only Fantasy + Pokémon is shared for now; the full starter download was retired (see CHANGELOG).
+Run after tools/build_edition.py rebuilds the Fantasy + Pokémon edition.
 Usage:  python tools/package_skills.py
 """
 import pathlib, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-SKILLS = {"neuron-starter": ROOT / "neuron", "neuron-fantasy-pokemon": ROOT / "editions" / "fantasy-pokemon"}
+SKILLS = {"neuron-fantasy-pokemon": ROOT / "editions" / "fantasy-pokemon"}
 
 
 def main():
