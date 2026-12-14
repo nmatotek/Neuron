@@ -8,11 +8,11 @@ All notable changes to Neuron. Versions follow [SemVer](https://semver.org/); `-
 - `LICENSE`: MIT. Free to use, as-is, no warranty.
 - Get Neuron page: a footer that says it's as-is with no warranty, that grades and Who to Play are estimates, that your data stays in your own artifact, and that Neuron isn't affiliated with Anthropic, Sleeper, Collectr, Nintendo or The Pokémon Company.
 - Fantasy + Pokémon: the same short note at the bottom of Home, added by `tools/build_edition.py` so every rebuild keeps it.
+- `advice/`: Claude's suggestions arrive as `[Advice]` pull requests. The first note is a DORA review with seven moves, ranked by payoff.
+- `AGENTS.md`: folded in the review's house rules (what Soma, Dendrites and Synapses are, small batches, escaping data, no network calls from the page, free-plan guides, tagging what goes live) alongside the test-first flow.
 
 ### Removed
 - The full Neuron download (`releases/neuron-starter.skill`) and its option on the Get Neuron page. Only **Fantasy + Pokémon** (Home, Pokémon, Fantasy) is shared for now. The other tabs stay in the source.
-- `advice/`: Claude's suggestions arrive as `[Advice]` pull requests. The first note is a DORA review with seven moves, ranked by payoff.
-- `AGENTS.md`: folded in the review's house rules (what Soma, Dendrites and Synapses are, small batches, escaping data, no network calls from the page, free-plan guides, tagging what goes live) alongside the test-first flow.
 
 ### Fixed
 - Fantasy + Pokémon on phones: "NEURON" no longer overlaps the version badge; the badge drops its "PUBLIC ·" prefix on narrow screens.
