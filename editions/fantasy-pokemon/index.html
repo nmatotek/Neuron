@@ -32,7 +32,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 @keyframes drift{to{transform:translate(18%,12%) scale(1.15)}}
 .shell{position:relative;z-index:1;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding-top:env(safe-area-inset-top)}
 .hdr{display:flex;align-items:center;gap:10px;padding:10px 16px 6px}
-.hdr .b{font-weight:800;letter-spacing:.04em}.hdr .b i{font-style:normal;color:var(--acc);transition:color .6s}
+.hdr .b{font-weight:800;letter-spacing:.04em;white-space:nowrap;flex:none}@media(max-width:480px){.ver .vp{display:none}.ver{margin-left:0}}.hdr .b i{font-style:normal;color:var(--acc);transition:color .6s}
 .hdr .d{color:var(--mute);font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hdr .ver{flex:none;font-size:10.5px;letter-spacing:.04em;color:var(--mute);border:1px solid var(--edge);border-radius:99px;padding:2px 8px;margin-left:-4px;background:var(--glass)}
 .icon{width:42px;height:42px;border-radius:14px;border:1px solid var(--edge);background:var(--glass);display:grid;place-items:center;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
@@ -125,7 +125,7 @@ body.onhome .dendrites{opacity:.9}
 </svg></div>
 <div class="shell">
  <header class="hdr">
-  <span class="b" id="brand" role="button" tabindex="0" aria-label="Back to home" style="cursor:pointer">NEURON <i>·</i></span><span class="ver mono" id="appVer" title="Public Neuron · no personal data" style="color:#7fd8ff;border-color:rgba(127,216,255,.55)">PUBLIC · F+P · v1.0</span><span class="d mono" id="hdrDate"></span>
+  <span class="b" id="brand" role="button" tabindex="0" aria-label="Back to home" style="cursor:pointer">NEURON <i>·</i></span><span class="ver mono" id="appVer" title="Public Neuron · no personal data" style="color:#7fd8ff;border-color:rgba(127,216,255,.55)"><span class="vp">PUBLIC · </span>F+P · v1.0</span><span class="d mono" id="hdrDate"></span>
   <button class="icon" id="themeBtn" aria-label="Change Neuron view" title="Views" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15.5" cy="7.5" r="1.2"/></svg></button>
   <button class="icon" id="homeBtn" aria-label="Back to home" title="Home" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></button>
   <button class="icon" id="lockBtn" aria-label="Unlock money values"></button>
