@@ -46,10 +46,14 @@ def main():
         '<p class="note" data-about style="margin-top:22px;opacity:.8">Made for fun. Free to use, as-is, no warranty (MIT). '
         'Card grades are estimates and Who to Play is a projection, not a promise. Your data stays in your own private Claude artifact. '
         'Not affiliated with or endorsed by Anthropic, Sleeper, Collectr, Nintendo or The Pokémon Company.</p>`}')
+    # 5. header on phones: keep "NEURON ·" on one line and drop "PUBLIC · " from the badge so they don't overlap
+    s = must_replace(s, ".b{font-weight:800;letter-spacing:.04em}",
+        ".b{font-weight:800;letter-spacing:.04em;white-space:nowrap;flex:none}"
+        "@media(max-width:480px){.ver .vp{display:none}.ver{margin-left:0}}")
     # no money page: no money lock
     s = must_replace(s, "$('lockBtn').onclick=", "if(!EDITION.includes('money'))$('lockBtn').hidden=true;\n$('lockBtn').onclick=")
     s = re.sub(r"<title>[^<]*</title>", f"<title>{title}</title>", s, count=1)
-    s = re.sub(r'(id="appVer"[^>]*>)PUBLIC · (v[\d.]+)</span>', lambda m: m.group(1) + "PUBLIC · " + "+".join(x[0].upper() for x in reversed(pages[1:])) + " · " + m.group(2) + "</span>", s, count=1)
+    s = re.sub(r'(id="appVer"[^>]*>)PUBLIC · (v[\d.]+)</span>', lambda m: m.group(1) + '<span class="vp">PUBLIC · </span>' + "+".join(x[0].upper() for x in reversed(pages[1:])) + " · " + m.group(2) + "</span>", s, count=1)
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(s, encoding="utf-8")
     shutil.copy(src / "neuron_ext.js", out / "neuron_ext.js")
